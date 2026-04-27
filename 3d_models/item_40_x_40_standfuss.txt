@@ -1,107 +1,107 @@
-// Standfuß für ITEM-Profil 40x40 (2 Nuten pro Seite)
-// Erstellt als einfache, robuste Steckaufnahme zum Hochkant-Aufstellen.
+// Stand foot for 40x40 ITEM profile (2 slots per side)
+// Designed as a simple, robust socket base for vertical standing.
 // Export in OpenSCAD: F6 -> File -> Export -> Export as STL
 
 $fn = 64;
 
 // =========================
-// Parameter
+// Parameters
 // =========================
-profil_nominal = 40.0;      // Nennmaß Profil
-spiel = 0.35;               // seitliches Spiel für FDM-Druck
-aufnahme_tiefe = 22;        // wie tief das Profil im Fuß steckt
-bodenstaerke = 10;          // Material unterhalb der Aufnahme
-wand = 8;                   // Wandstärke rund um die Aufnahme
-fuss_breite = 84;           // Gesamtbreite / -tiefe des Fußes
-fuss_hoehe = bodenstaerke + aufnahme_tiefe;
-seitenfase = 6;             // Fase an den vertikalen Außenseiten
+profile_nominal = 40.0;      // nominal profile size
+clearance = 0.35;            // side clearance for FDM printing
+socket_depth = 22;           // insertion depth of the profile into the foot
+base_thickness = 10;         // material below the socket
+wall_thickness = 8;          // wall thickness around the socket
+foot_width = 84;             // overall width / depth of the foot
+foot_height = base_thickness + socket_depth;
+side_chamfer = 6;            // chamfer on the vertical outer edges
 
-// Lochpositionen für Verschraubung
-loch_randabstand = 14;
+// Screw hole positions
+hole_edge_offset = 14;
 
-// Durchgangsbohrungen von oben für Holz-Senkschrauben
-mit_oberen_durchgangsloecher = true;
-oben_loch_durchmesser = 5.0;        // z.B. für 5 mm Holz-Senkschrauben
-oben_senk_durchmesser = 10.4;       // Kopf-Ø der Senkschraube
-oben_senk_tiefe = 3.2;              // Tiefe der Senkung
+// Through holes from the top for wood countersunk screws
+with_top_mounting_holes = true;
+top_hole_diameter = 5.0;        // e.g. for 5 mm wood countersunk screws
+top_cs_diameter = 10.4;         // countersunk head diameter
+top_cs_depth = 3.2;             // countersink depth
 
-// Optionale Klemmschrauben seitlich (für M5-Gewindeeinsatz oder direktes Vorbohren)
-mit_klemmschrauben = false;
-klemmloch_d = 4.8;          // für M5 Durchgang / Vorbohrung
-klemmloch_z = bodenstaerke + aufnahme_tiefe*0.55;
-
-// =========================
-// Abgeleitete Maße
-// =========================
-profil_aufnahme = profil_nominal + 2*spiel;
+// Optional side clamping screws (for M5 threaded insert or pilot hole)
+with_clamp_screws = false;
+clamp_hole_diameter = 4.8;      // for M5 clearance / pilot hole
+clamp_hole_z = base_thickness + socket_depth * 0.55;
 
 // =========================
-// Modell
+// Derived values
 // =========================
-module gefaster_block(x, y, z, fase) {
+profile_socket = profile_nominal + 2 * clearance;
+
+// =========================
+// Model
+// =========================
+module chamfered_block(x, y, z, chamfer) {
     hull() {
-        // unten
-        translate([fase, fase, 0]) cylinder(h = 0.01, r = fase);
-        translate([x-fase, fase, 0]) cylinder(h = 0.01, r = fase);
-        translate([fase, y-fase, 0]) cylinder(h = 0.01, r = fase);
-        translate([x-fase, y-fase, 0]) cylinder(h = 0.01, r = fase);
+        // bottom
+        translate([chamfer, chamfer, 0]) cylinder(h = 0.01, r = chamfer);
+        translate([x - chamfer, chamfer, 0]) cylinder(h = 0.01, r = chamfer);
+        translate([chamfer, y - chamfer, 0]) cylinder(h = 0.01, r = chamfer);
+        translate([x - chamfer, y - chamfer, 0]) cylinder(h = 0.01, r = chamfer);
 
-        // oben
-        translate([fase, fase, z-0.01]) cylinder(h = 0.01, r = fase);
-        translate([x-fase, fase, z-0.01]) cylinder(h = 0.01, r = fase);
-        translate([fase, y-fase, z-0.01]) cylinder(h = 0.01, r = fase);
-        translate([x-fase, y-fase, z-0.01]) cylinder(h = 0.01, r = fase);
+        // top
+        translate([chamfer, chamfer, z - 0.01]) cylinder(h = 0.01, r = chamfer);
+        translate([x - chamfer, chamfer, z - 0.01]) cylinder(h = 0.01, r = chamfer);
+        translate([chamfer, y - chamfer, z - 0.01]) cylinder(h = 0.01, r = chamfer);
+        translate([x - chamfer, y - chamfer, z - 0.01]) cylinder(h = 0.01, r = chamfer);
     }
 }
 
-module standfuss() {
+module stand_foot() {
     difference() {
-        // Hauptkörper mit Fasen an den Außenseiten
-        gefaster_block(fuss_breite, fuss_breite, fuss_hoehe, seitenfase);
+        // Main body with chamfered outer sides
+        chamfered_block(foot_width, foot_width, foot_height, side_chamfer);
 
-        // Zentrale Aufnahme für das Profil
+        // Central socket for the profile
         translate([
-            (fuss_breite - profil_aufnahme)/2,
-            (fuss_breite - profil_aufnahme)/2,
-            bodenstaerke
+            (foot_width - profile_socket) / 2,
+            (foot_width - profile_socket) / 2,
+            base_thickness
         ])
-        cube([profil_aufnahme, profil_aufnahme, aufnahme_tiefe + 0.2], center = false);
+        cube([profile_socket, profile_socket, socket_depth + 0.2], center = false);
 
-        // Kleine Einführfase / Entlastung oben
+        // Small top lead-in / relief
         translate([
-            (fuss_breite - (profil_aufnahme + 2))/2,
-            (fuss_breite - (profil_aufnahme + 2))/2,
-            fuss_hoehe - 2
+            (foot_width - (profile_socket + 2)) / 2,
+            (foot_width - (profile_socket + 2)) / 2,
+            foot_height - 2
         ])
-        cube([profil_aufnahme + 2, profil_aufnahme + 2, 2.2], center = false);
+        cube([profile_socket + 2, profile_socket + 2, 2.2], center = false);
 
-        // Durchgangsbohrungen von oben in den 4 Ecken
-        if (mit_oberen_durchgangsloecher) {
-            for (x = [loch_randabstand, fuss_breite - loch_randabstand])
-            for (y = [loch_randabstand, fuss_breite - loch_randabstand]) {
-                // Durchgang komplett von oben nach unten
+        // Top mounting holes in the 4 corners
+        if (with_top_mounting_holes) {
+            for (x = [hole_edge_offset, foot_width - hole_edge_offset])
+            for (y = [hole_edge_offset, foot_width - hole_edge_offset]) {
+                // Through hole from top to bottom
                 translate([x, y, -0.1])
-                cylinder(h = fuss_hoehe + 0.2, d = oben_loch_durchmesser);
+                cylinder(h = foot_height + 0.2, d = top_hole_diameter);
 
-                // Senkung für Senkschrauben von oben
-                translate([x, y, fuss_hoehe - oben_senk_tiefe + 0.01])
-                cylinder(h = oben_senk_tiefe + 0.2, d1 = oben_senk_durchmesser, d2 = oben_loch_durchmesser);
+                // Countersink for top-mounted countersunk screws
+                translate([x, y, foot_height - top_cs_depth + 0.01])
+                cylinder(h = top_cs_depth + 0.2, d1 = top_cs_diameter, d2 = top_hole_diameter);
             }
         }
 
-        // Seitliche Klemmschrauben (optional)
-        if (mit_klemmschrauben) {
-            // X-Richtung
-            translate([-0.1, fuss_breite/2, klemmloch_z])
+        // Optional side clamping screws
+        if (with_clamp_screws) {
+            // X direction
+            translate([-0.1, foot_width / 2, clamp_hole_z])
             rotate([0, 90, 0])
-            cylinder(h = fuss_breite + 0.2, d = klemmloch_d);
+            cylinder(h = foot_width + 0.2, d = clamp_hole_diameter);
 
-            // Y-Richtung
-            translate([fuss_breite/2, -0.1, klemmloch_z])
+            // Y direction
+            translate([foot_width / 2, -0.1, clamp_hole_z])
             rotate([-90, 0, 0])
-            cylinder(h = fuss_breite + 0.2, d = klemmloch_d);
+            cylinder(h = foot_width + 0.2, d = clamp_hole_diameter);
         }
     }
 }
 
-standfuss();
+stand_foot();
