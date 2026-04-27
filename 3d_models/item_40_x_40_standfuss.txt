@@ -1,0 +1,107 @@
+// Standfuß für ITEM-Profil 40x40 (2 Nuten pro Seite)
+// Erstellt als einfache, robuste Steckaufnahme zum Hochkant-Aufstellen.
+// Export in OpenSCAD: F6 -> File -> Export -> Export as STL
+
+$fn = 64;
+
+// =========================
+// Parameter
+// =========================
+profil_nominal = 40.0;      // Nennmaß Profil
+spiel = 0.35;               // seitliches Spiel für FDM-Druck
+aufnahme_tiefe = 22;        // wie tief das Profil im Fuß steckt
+bodenstaerke = 10;          // Material unterhalb der Aufnahme
+wand = 8;                   // Wandstärke rund um die Aufnahme
+fuss_breite = 84;           // Gesamtbreite / -tiefe des Fußes
+fuss_hoehe = bodenstaerke + aufnahme_tiefe;
+seitenfase = 6;             // Fase an den vertikalen Außenseiten
+
+// Lochpositionen für Verschraubung
+loch_randabstand = 14;
+
+// Durchgangsbohrungen von oben für Holz-Senkschrauben
+mit_oberen_durchgangsloecher = true;
+oben_loch_durchmesser = 5.0;        // z.B. für 5 mm Holz-Senkschrauben
+oben_senk_durchmesser = 10.4;       // Kopf-Ø der Senkschraube
+oben_senk_tiefe = 3.2;              // Tiefe der Senkung
+
+// Optionale Klemmschrauben seitlich (für M5-Gewindeeinsatz oder direktes Vorbohren)
+mit_klemmschrauben = false;
+klemmloch_d = 4.8;          // für M5 Durchgang / Vorbohrung
+klemmloch_z = bodenstaerke + aufnahme_tiefe*0.55;
+
+// =========================
+// Abgeleitete Maße
+// =========================
+profil_aufnahme = profil_nominal + 2*spiel;
+
+// =========================
+// Modell
+// =========================
+module gefaster_block(x, y, z, fase) {
+    hull() {
+        // unten
+        translate([fase, fase, 0]) cylinder(h = 0.01, r = fase);
+        translate([x-fase, fase, 0]) cylinder(h = 0.01, r = fase);
+        translate([fase, y-fase, 0]) cylinder(h = 0.01, r = fase);
+        translate([x-fase, y-fase, 0]) cylinder(h = 0.01, r = fase);
+
+        // oben
+        translate([fase, fase, z-0.01]) cylinder(h = 0.01, r = fase);
+        translate([x-fase, fase, z-0.01]) cylinder(h = 0.01, r = fase);
+        translate([fase, y-fase, z-0.01]) cylinder(h = 0.01, r = fase);
+        translate([x-fase, y-fase, z-0.01]) cylinder(h = 0.01, r = fase);
+    }
+}
+
+module standfuss() {
+    difference() {
+        // Hauptkörper mit Fasen an den Außenseiten
+        gefaster_block(fuss_breite, fuss_breite, fuss_hoehe, seitenfase);
+
+        // Zentrale Aufnahme für das Profil
+        translate([
+            (fuss_breite - profil_aufnahme)/2,
+            (fuss_breite - profil_aufnahme)/2,
+            bodenstaerke
+        ])
+        cube([profil_aufnahme, profil_aufnahme, aufnahme_tiefe + 0.2], center = false);
+
+        // Kleine Einführfase / Entlastung oben
+        translate([
+            (fuss_breite - (profil_aufnahme + 2))/2,
+            (fuss_breite - (profil_aufnahme + 2))/2,
+            fuss_hoehe - 2
+        ])
+        cube([profil_aufnahme + 2, profil_aufnahme + 2, 2.2], center = false);
+
+        // Durchgangsbohrungen von oben in den 4 Ecken
+        if (mit_oberen_durchgangsloecher) {
+            for (x = [loch_randabstand, fuss_breite - loch_randabstand])
+            for (y = [loch_randabstand, fuss_breite - loch_randabstand]) {
+                // Durchgang komplett von oben nach unten
+                translate([x, y, -0.1])
+                cylinder(h = fuss_hoehe + 0.2, d = oben_loch_durchmesser);
+
+                // Senkung für Senkschrauben von oben
+                translate([x, y, fuss_hoehe - oben_senk_tiefe + 0.01])
+                cylinder(h = oben_senk_tiefe + 0.2, d1 = oben_senk_durchmesser, d2 = oben_loch_durchmesser);
+            }
+        }
+
+        // Seitliche Klemmschrauben (optional)
+        if (mit_klemmschrauben) {
+            // X-Richtung
+            translate([-0.1, fuss_breite/2, klemmloch_z])
+            rotate([0, 90, 0])
+            cylinder(h = fuss_breite + 0.2, d = klemmloch_d);
+
+            // Y-Richtung
+            translate([fuss_breite/2, -0.1, klemmloch_z])
+            rotate([-90, 0, 0])
+            cylinder(h = fuss_breite + 0.2, d = klemmloch_d);
+        }
+    }
+}
+
+standfuss();
