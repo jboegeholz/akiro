@@ -8,26 +8,26 @@ $fn = 64;
 // Parameters
 // =========================
 profile_nominal = 40.0;      // nominal profile size
-clearance = 0.35;            // side clearance for FDM printing
-socket_depth = 22;           // insertion depth of the profile into the foot
-base_thickness = 10;         // material below the socket
+clearance = 0.15;            // side clearance for FDM printing
+socket_depth = 27;           // insertion depth of the profile into the foot
+base_thickness = 5;         // material below the socket
 wall_thickness = 8;          // wall thickness around the socket
 foot_width = 84;             // overall width / depth of the foot
 foot_height = base_thickness + socket_depth;
-side_chamfer = 6;            // chamfer on the vertical outer edges
+side_chamfer = 6;            // chamfer / rounded edge on the vertical outer sides
 
 // Screw hole positions
 hole_edge_offset = 14;
 
-// Through holes from the top for wood countersunk screws
+// Top through holes for wood pan head / round head screws
 with_top_mounting_holes = true;
-top_hole_diameter = 5.0;        // e.g. for 5 mm wood countersunk screws
-top_cs_diameter = 10.4;         // countersunk head diameter
-top_cs_depth = 3.2;             // countersink depth
+top_hole_diameter = 5.5;     // clearance for 5 mm screw
+top_cb_diameter = 10.5;      // counterbore diameter for screw head
+top_cb_depth = 4.0;          // counterbore depth
 
-// Optional side clamping screws (for M5 threaded insert or pilot hole)
+// Optional side clamping screws
 with_clamp_screws = false;
-clamp_hole_diameter = 4.8;      // for M5 clearance / pilot hole
+clamp_hole_diameter = 4.8;   // for M5 clearance / pilot hole
 clamp_hole_z = base_thickness + socket_depth * 0.55;
 
 // =========================
@@ -56,7 +56,7 @@ module chamfered_block(x, y, z, chamfer) {
 
 module stand_foot() {
     difference() {
-        // Main body with chamfered outer sides
+        // Main body with chamfered / rounded outer sides
         chamfered_block(foot_width, foot_width, foot_height, side_chamfer);
 
         // Central socket for the profile
@@ -67,14 +67,6 @@ module stand_foot() {
         ])
         cube([profile_socket, profile_socket, socket_depth + 0.2], center = false);
 
-        // Small top lead-in / relief
-        translate([
-            (foot_width - (profile_socket + 2)) / 2,
-            (foot_width - (profile_socket + 2)) / 2,
-            foot_height - 2
-        ])
-        cube([profile_socket + 2, profile_socket + 2, 2.2], center = false);
-
         // Top mounting holes in the 4 corners
         if (with_top_mounting_holes) {
             for (x = [hole_edge_offset, foot_width - hole_edge_offset])
@@ -83,9 +75,9 @@ module stand_foot() {
                 translate([x, y, -0.1])
                 cylinder(h = foot_height + 0.2, d = top_hole_diameter);
 
-                // Countersink for top-mounted countersunk screws
-                translate([x, y, foot_height - top_cs_depth + 0.01])
-                cylinder(h = top_cs_depth + 0.2, d1 = top_cs_diameter, d2 = top_hole_diameter);
+                // Counterbore for top-mounted pan head / round head screws
+                translate([x, y, foot_height - top_cb_depth + 0.01])
+                cylinder(h = top_cb_depth + 0.2, d = top_cb_diameter);
             }
         }
 
