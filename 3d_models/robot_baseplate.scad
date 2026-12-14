@@ -24,6 +24,20 @@ corner_hole_edge_distance = 10;   // outer hole centre to rounded plate edge (st
 with_inner_holes  = true;
 inner_hole_spacing = 15;          // inner hole centre to outer hole centre, along the long side (Y) towards the middle
 
+// Motor mounting plates (dynamixel_mounting_plate.scad), left and right.
+// Rear edge of the baseplate is -Y. The plate's 52.87 mm side runs along Y,
+// its outer edge is flush with the long side of the baseplate.
+// Screws M3x10 go in from below into captive nuts in the mounting plate.
+with_motor_holes = true;
+motor_plate_width  = 52.87;            // mounting plate size, along Y here
+motor_plate_depth  = 34.5;             // along X here
+motor_plate_center_from_rear = 65;     // rear edge of baseplate to mounting plate centre
+motor_hole_x  = 13.5;                  // hole pattern in mounting plate coords (see dynamixel_mounting_plate.scad)
+motor_hole_ys = [6.75, -7.25];
+motor_hole_diameter = 3.4;             // M3 clearance
+motor_cb_diameter   = 6.5;             // counterbore on the underside for the screw head
+motor_cb_depth      = 4.5;             // so an M3x10 ends inside the nut without sticking out
+
 // =========================
 // Derived values
 // =========================
@@ -35,6 +49,14 @@ function corner_hole_pos(edge_distance) =
 
 outer_hole = corner_hole_pos(corner_hole_edge_distance);
 inner_hole = outer_hole - [0, inner_hole_spacing];   // shifted parallel to the long side
+
+// Centre of the right mounting plate; the left one is mirrored in X
+motor_plate_center = [plate_width / 2 - motor_plate_depth / 2,
+                      -plate_length / 2 + motor_plate_center_from_rear];
+// Mounting plate rotated by 90°: its local (x, y) becomes (-y, x).
+// The 6.75 mm row of the hole pattern points towards the middle of the robot.
+motor_holes = [for (x = [-motor_hole_x, motor_hole_x], y = motor_hole_ys)
+                   motor_plate_center + [-y, x]];
 
 // =========================
 // Model
@@ -51,6 +73,13 @@ module corner_hole(counterbore_top = false) {
         cylinder(d = corner_cb_diameter, h = corner_cb_depth + eps);
 }
 
+module motor_hole() {
+    translate([0, 0, -eps])
+        cylinder(d = motor_hole_diameter, h = plate_thickness + 2 * eps);
+    translate([0, 0, -eps])
+        cylinder(d = motor_cb_diameter, h = motor_cb_depth + eps);
+}
+
 difference() {
     linear_extrude(height = plate_thickness)
         rounded_rect(plate_width, plate_length, corner_radius);
@@ -61,7 +90,12 @@ difference() {
             if (with_inner_holes)
                 translate([sx * inner_hole[0], sy * inner_hole[1], 0]) corner_hole(counterbore_top = true);
         }
+
+    if (with_motor_holes)
+        for (mx = [0, 1]) mirror([mx, 0, 0])
+            for (h = motor_holes) translate([h[0], h[1], 0]) motor_hole();
 }
 
 echo(str("Outer holes (head below) at X=±", outer_hole[0], " Y=±", outer_hole[1]));
 echo(str("Inner holes (head on top) at X=±", inner_hole[0], " Y=±", inner_hole[1]));
+echo(str("Motor holes (right side, mirrored left): ", motor_holes));
