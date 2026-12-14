@@ -13,7 +13,7 @@ $fn = 128;
 plate_width  = 160;   // X
 plate_length = 180;   // Y
 plate_thickness = 10; // Z
-corner_radius = 35;
+corner_radius = 20;
 
 // Corner holes for M3 screws into the standoffs
 with_corner_holes = true;
