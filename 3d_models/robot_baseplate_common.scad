@@ -55,6 +55,17 @@ pi_nut_clearance  = 0.3;               // added to the width across flats for FD
 pi_nut_pocket_depth = 4;               // pocket on the underside; nut 2 mm thick sits 2 mm deep,
                                        // so an M2.5x16 from the top grips fully and doesn't stick out
 
+// Pi AI Camera holder (pi_ai_camera_holder.scad), front centre - level 2.
+// M3x12 from the top through the holder base into captive nuts on the underside.
+cam_holder_front_from_edge = 0;        // front edge of baseplate to front face of the holder upright
+                                       // 0 = flush; the camera (bosses + board ~15 mm) sticks out in front
+cam_holder_hole_spacing = 20;          // = base_hole_spacing in pi_ai_camera_holder.scad
+cam_holder_hole_y       = -13;         // = base_hole_y in pi_ai_camera_holder.scad
+cam_holder_hole_diameter = 3.4;        // M3 clearance
+cam_nut_width_af   = 5.5;              // M3 hex nut (ISO 4032)
+cam_nut_clearance  = 0.3;
+cam_nut_pocket_depth = 4.4;            // nut 2.4 mm sits 2 mm deep -> M3x12 grips fully, doesn't stick out
+
 // =========================
 // Derived values
 // =========================
@@ -81,6 +92,10 @@ pi_origin = [-plate_width / 2 + pi_from_left, -plate_length / 2 + pi_from_rear];
 pi_holes = [for (i = [0, 1], j = [0, 1])
                 pi_origin + [pi_hole_inset + i * pi_hole_pattern[0],
                              pi_board_size[1] - pi_hole_inset - j * pi_hole_pattern[1]]];
+
+cam_holder_front_y = plate_length / 2 - cam_holder_front_from_edge;
+cam_holder_holes = [for (sx = [-1, 1])
+                        [sx * cam_holder_hole_spacing / 2, cam_holder_front_y + cam_holder_hole_y]];
 
 // =========================
 // Modules
@@ -133,4 +148,13 @@ module pi_screw_holes() {
     for (h = pi_holes)
         translate([h[0], h[1], -eps])
             cylinder(d = (pi_nut_width_af + pi_nut_clearance) / cos(30), h = pi_nut_pocket_depth + eps, $fn = 6);
+}
+
+module cam_holder_holes() {
+    for (h = cam_holder_holes) translate([h[0], h[1], 0]) {
+        translate([0, 0, -eps])
+            cylinder(d = cam_holder_hole_diameter, h = plate_thickness + 2 * eps, $fn = 24);
+        translate([0, 0, -eps])
+            cylinder(d = (cam_nut_width_af + cam_nut_clearance) / cos(30), h = cam_nut_pocket_depth + eps, $fn = 6);
+    }
 }
