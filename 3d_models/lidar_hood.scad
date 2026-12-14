@@ -1,113 +1,74 @@
-// Hood over the RPLIDAR A1M8 on level 3 (robot_baseplate_level3.scad).
-// Slipped over the lidar from the top and screwed sideways (4x M3) into the
-// blocks on the plate.
+// Shroud for the RPLIDAR A1M8 on level 3 (robot_baseplate_level3.scad).
+// Covers feet, motor, belt and electronics; the rotating head sticks out
+// through a round opening in the top, so the scan is not blocked at all.
+// Slipped over the lidar from the top: the top rests on the fixed platform and
+// is clamped by the lidar's 4 screws (M2.5, through shroud and platform into
+// the metal feet - about 2 mm longer than without the shroud).
 //
-// The laser needs a free band around the scan plane, so the hood is open
-// there and only 4 thin pillars at the corners cross it (each blocks ~4° of
-// the scan; filter those angles in ROS, e.g. laser_filters/AngularBounds).
-//
-// Two parts, so both print without supports:
-//   part = "skirt" -> lower part with the side screws, print upright
-//   part = "cap"   -> roof, upper ring and pillars, print roof down
-// Glue the pillar ends into the sockets on the skirt corners.
-//   part = "both"  -> preview, assembled
+// Print upside down (top on the bed), no supports needed.
 //
 // Coordinates: lidar frame (origin = rotation axis, +x = motor, z = 0 on the
 // plate top). On the robot +x points to the rear.
 
 include <robot_baseplate_common.scad>
 
-part = "both";   // "skirt" | "cap" | "both"
-
-$fn = 64;
+$fn = 96;
 
 // =========================
 // Parameters
 // =========================
-window_half_height = 6;      // free band = scan plane ± this (laser beam ~6 mm high)
-pillar_size        = 3;      // square pillar cross-section
-socket_depth       = 3;      // pillar end glued into the skirt
-socket_clearance   = 0.2;
-boss_diameter      = 8;      // corner boss on the skirt for the socket
-screw_head_diameter = 6;     // shallow counterbore on the outside
-screw_head_depth    = 0.8;
+shroud_gap        = 1.5;     // lidar outline to inner wall
+shroud_wall       = 2;
+shroud_top        = 2;       // thickness of the top resting on the platform
+head_clearance    = 1;       // radial gap around the rotating head (holes at r = 39.6 are close)
+screw_hole_diameter = 2.8;   // M2.5 clearance
+screw_head_diameter = 5;     // shallow counterbore in the top
+screw_head_depth    = 0;     // no counterbore: too close to the head opening, pan heads sit on top
+bottom_gap        = 0.5;     // shroud ends this far above the plate (plate not perfectly flat)
 
 // =========================
 // Derived values
 // =========================
 eps = 0.01;
-window_bottom = lidar_scan_z - window_half_height;
-window_top    = lidar_scan_z + window_half_height;
-hood_height   = hood_inner_height + hood_wall;
-r = hood_corner_radius;
-
-corner_centers = [for (sx = [-1, 1], sy = [-1, 1])
-                      [sx < 0 ? hood_inner_x[0] + r : hood_inner_x[1] - r, sy * (hood_inner_y - r)]];
-corner_dirs = [for (sx = [-1, 1], sy = [-1, 1]) [sx, sy] / sqrt(2)];
-pillar_pos  = [for (i = [0 : 3]) corner_centers[i] + corner_dirs[i] * (r + hood_wall / 2)];
+platform_top = lidar_feet_height + lidar_platform_thickness;   // above the plate top
+shroud_height = platform_top + shroud_top;
+assert(shroud_height < lidar_feet_height + lidar_head_above_mount,
+       "shroud top would touch the rotating head");
 
 // =========================
 // Model
 // =========================
-module inner_outline() {
-    translate([hood_inner_x[0], -hood_inner_y])
-        offset(r = r) offset(delta = -r)
-            square([hood_inner_x[1] - hood_inner_x[0], 2 * hood_inner_y]);
-}
-
-module outer_outline() {
-    offset(r = hood_wall) inner_outline();
-}
-
-module shell(z0, z1) {
-    translate([0, 0, z0]) linear_extrude(height = z1 - z0)
-        difference() { outer_outline(); inner_outline(); }
-}
-
-module pillar_socket(extra = 0) {
-    rotate([0, 0, 45])
-        cube([pillar_size + extra, pillar_size + extra, 2 * socket_depth], center = true);
-}
-
-module skirt() {
-    difference() {
-        union() {
-            shell(0, window_bottom);
-            // corner bosses carrying the pillar sockets
-            intersection() {
-                linear_extrude(height = window_bottom) outer_outline();
-                for (p = pillar_pos)
-                    translate([p[0], p[1], window_bottom - socket_depth - 3])
-                        cylinder(d = boss_diameter, h = socket_depth + 3);
-            }
-        }
-        // sockets
-        for (p = pillar_pos) translate([p[0], p[1], window_bottom]) pillar_socket(socket_clearance);
-        // side screws
-        for (x = hood_screw_xs, sy = [-1, 1])
-            translate([x, sy * hood_outer_y, hood_screw_z]) rotate([90, 0, 0]) {
-                cylinder(d = hood_screw_core_diameter, h = 3 * hood_wall, center = true, $fn = 24);
-                cylinder(d = screw_head_diameter, h = 2 * screw_head_depth, center = true, $fn = 32);
-            }
+// Outline of the lidar's fixed platform and motor (drop shape)
+module lidar_outline() {
+    hull() {
+        circle(d = lidar_base_width);
+        translate([lidar_motor_x, 0]) circle(r = lidar_base_x_range[1] - lidar_motor_x);
+        for (h = lidar_holes_local) translate(h) circle(r = lidar_hole_boss_radius);
     }
 }
 
-module cap() {
-    // upper ring and roof
-    shell(window_top, hood_inner_height);
-    translate([0, 0, hood_inner_height]) linear_extrude(height = hood_wall) outer_outline();
-    // pillars through the window, ends go into the skirt sockets
-    for (p = pillar_pos) translate([p[0], p[1], 0])
-        rotate([0, 0, 45]) translate([-pillar_size / 2, -pillar_size / 2, window_bottom - socket_depth])
-            cube([pillar_size, pillar_size, window_top - window_bottom + socket_depth + eps]);
+module inner_outline() { offset(r = shroud_gap) lidar_outline(); }
+module outer_outline() { offset(r = shroud_gap + shroud_wall) lidar_outline(); }
+
+difference() {
+    translate([0, 0, bottom_gap])
+        linear_extrude(height = shroud_height - bottom_gap) outer_outline();
+
+    // hollow inside up to the platform top
+    translate([0, 0, -eps])
+        linear_extrude(height = platform_top + eps) inner_outline();
+
+    // opening for the rotating head
+    translate([0, 0, platform_top - eps])
+        cylinder(d = lidar_head_diameter + 2 * head_clearance, h = shroud_top + 2 * eps);
+
+    // screw holes over the mounting holes
+    for (h = lidar_holes_local) translate([h[0], h[1], platform_top - eps]) {
+        cylinder(d = screw_hole_diameter, h = shroud_top + 2 * eps, $fn = 24);
+        translate([0, 0, shroud_top - screw_head_depth])
+            cylinder(d = screw_head_diameter, h = screw_head_depth + 2 * eps, $fn = 32);
+    }
 }
 
-if (part == "skirt") skirt();
-else if (part == "cap") translate([0, 0, hood_height]) rotate([180, 0, 0]) cap();   // roof down for printing
-else {
-    color("orange") skirt();
-    color("gold") cap();
-}
-
-echo(str("Hood: outer ", hood_inner_x[1] - hood_inner_x[0] + 2 * hood_wall, " x ", 2 * hood_outer_y,
-         " x ", hood_height, " mm, window z ", window_bottom, "..", window_top));
+echo(str("Shroud height ", shroud_height, " mm above the plate, top rests on the platform at ", platform_top,
+         " mm; rotating head starts at ", lidar_feet_height + lidar_head_above_mount, " mm"));

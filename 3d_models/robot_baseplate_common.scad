@@ -65,7 +65,7 @@ caster_hole_spacing   = 14.7;          // X
 caster_hole_diameter  = 1.8;           // core hole for M2 self-tapping
 caster_hole_depth     = 4.5;           // into the pocket floor -> M2x6
 
-// RPLIDAR A1M8 on printed posts, centred on the plate - level 3.
+// RPLIDAR A1M8 on its own metal feet, centred on the plate - level 3.
 // Dimensions from the Slamtec datasheet (Fig. 5-2), lidar frame: origin = rotation
 // axis, +x towards the motor, z = 0 on the mounting face of the fixed platform.
 // On the plate the motor points to the rear (-Y), the rotation axis is at (0, 0).
@@ -75,31 +75,21 @@ lidar_motor_diameter = 32;
 lidar_below_mount  = 21;               // motor sticks out this far below the mounting face
 lidar_parts_below_mount = 13.5;        // board and parts under the head
 lidar_scan_above_mount  = 21;          // scan plane above the mounting face
+lidar_platform_thickness = 5.5;        // fixed platform: mounting face to its top
+lidar_head_above_mount  = 10.5;        // rotating head starts here
 lidar_top_above_mount   = 30;
 lidar_head_diameter = 70;
 lidar_base_x_range  = [-35.14, 61.6];  // outline of the fixed platform along x
 lidar_base_width    = 70.36;
+lidar_hole_boss_radius = 4;            // platform rim around the mounting holes
 lidar_connector_x   = 26;              // connectors under the platform (motor axis - 19.5)
 
-lidar_post_height   = 26;              // mounting face above the plate (motor bottom 5 mm, parts 12.5 mm above)
-lidar_post_diameter = 7;
-lidar_screw_hole_diameter = 2.2;       // core hole for M2.5, self-tapping
-lidar_screw_hole_depth    = 10;        // -> M2.5x12 (platform ~2 mm)
+lidar_feet_height   = 26;              // mounting face above the plate = length of the metal feet - MEASURE
+                                       // (must be > 21 mm, the motor hangs 21 mm below the mounting face)
+lidar_screw_hole_diameter = 2.8;       // M2.5 clearance, screw from below into the feet
+lidar_screw_cb_diameter   = 5;         // counterbore on the underside for the screw head
+lidar_screw_cb_depth      = 2;
 lidar_cable_slot_size     = [16, 10];  // in the plate under the connectors, cable down to level 2
-
-// Hood over the lidar (lidar_hood.scad): rounded rectangle around the platform,
-// open window band at the scan plane, screwed sideways into blocks on the plate.
-hood_gap          = 3;                 // lidar outline to hood inner wall
-hood_wall         = 2;
-hood_corner_radius = 10;
-hood_screw_xs     = [-15, 35];         // lidar frame x of the side screws (2 per side)
-hood_screw_z      = 5;                 // screw axis above the plate
-hood_block_size   = [12, 8, 10];       // x, inwards from the wall, height
-hood_block_clearance = 0.3;            // hood wall slides over the blocks
-hood_screw_core_diameter = 3.4;        // M3 clearance in the block (nut trap)
-hood_nut_width_af  = 5.5;
-hood_nut_thickness = 2.4;
-hood_nut_clearance = 0.3;
 
 // Raspberry Pi 5 on printed domes, rear left - level 2.
 // Long side along Y, SD card towards the rear, ports (USB/Ethernet) towards the front.
@@ -181,12 +171,7 @@ caster_holes = [for (sx = [-1, 1]) caster_center + [sx * caster_hole_spacing / 2
 // Lidar frame -> plate: rotate so +x (motor) points to -Y
 function lidar_to_plate(p) = [p[1], -p[0]];
 lidar_holes = [for (h = lidar_holes_local) lidar_to_plate(h)];
-// Hood inner outline in the lidar frame (rounded rectangle)
-hood_inner_x = [lidar_base_x_range[0] - hood_gap, lidar_base_x_range[1] + hood_gap];
-hood_inner_y = lidar_base_width / 2 + hood_gap;
-hood_outer_y = hood_inner_y + hood_wall;
-hood_inner_height = lidar_post_height + lidar_top_above_mount + hood_gap;
-lidar_scan_z = lidar_post_height + lidar_scan_above_mount;   // above the plate top
+lidar_scan_z = lidar_feet_height + lidar_scan_above_mount;   // above the plate top
 
 cam_holder_front_y = plate_length / 2 - cam_holder_front_from_edge;
 cam_holder_holes = [for (sx = [-1, 1])
@@ -288,15 +273,11 @@ module caster_holes() {
 }
 
 // ---- Level 3: lidar ----
-module lidar_posts() {
-    for (h = lidar_holes) translate([h[0], h[1], plate_thickness - eps])
-        cylinder(d = lidar_post_diameter, h = lidar_post_height + eps, $fn = 32);
-}
-
-module lidar_post_holes() {
-    for (h = lidar_holes)
-        translate([h[0], h[1], plate_thickness + lidar_post_height - lidar_screw_hole_depth])
-            cylinder(d = lidar_screw_hole_diameter, h = lidar_screw_hole_depth + eps, $fn = 24);
+module lidar_holes() {
+    for (h = lidar_holes) translate([h[0], h[1], -eps]) {
+        cylinder(d = lidar_screw_hole_diameter, h = plate_thickness + 2 * eps, $fn = 24);
+        cylinder(d = lidar_screw_cb_diameter, h = lidar_screw_cb_depth + eps, $fn = 32);
+    }
 }
 
 module lidar_cable_slot() {
@@ -304,25 +285,4 @@ module lidar_cable_slot() {
     translate([c[0], c[1], -eps])
         linear_extrude(height = plate_thickness + 2 * eps)
             offset(r = 2) square([lidar_cable_slot_size[1] - 4, lidar_cable_slot_size[0] - 4], center = true);
-}
-
-// Blocks for the side screws of the hood; the hood wall slides over them.
-// Each block has a horizontal M3 hole and a nut trap open to the top.
-module hood_blocks() {
-    for (x = hood_screw_xs, sy = [-1, 1]) {
-        p = lidar_to_plate([x, sy * (hood_inner_y - hood_block_clearance - hood_block_size[1] / 2)]);
-        translate([p[0], p[1], plate_thickness - eps]) difference() {
-            translate([-hood_block_size[1] / 2, -hood_block_size[0] / 2, 0])
-                cube([hood_block_size[1], hood_block_size[0], hood_block_size[2] + eps]);
-            // screw along plate X (= lidar y)
-            translate([0, 0, hood_screw_z]) rotate([0, 90, 0])
-                cylinder(d = hood_screw_core_diameter, h = hood_block_size[1] + 2, center = true, $fn = 24);
-            // nut trap from the top
-            translate([0, 0, hood_screw_z]) rotate([0, 90, 0]) rotate([0, 0, 30])
-                linear_extrude(height = hood_nut_thickness + hood_nut_clearance, center = true)
-                    circle(d = (hood_nut_width_af + hood_nut_clearance) / cos(30), $fn = 6);
-            translate([-(hood_nut_thickness + hood_nut_clearance) / 2, -(hood_nut_width_af + hood_nut_clearance) / 2, hood_screw_z])
-                cube([hood_nut_thickness + hood_nut_clearance, hood_nut_width_af + hood_nut_clearance, hood_block_size[2]]);
-        }
-    }
 }
