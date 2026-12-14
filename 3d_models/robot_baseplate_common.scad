@@ -50,6 +50,10 @@ pi_from_left      = 19;                // left edge of baseplate to left edge of
 pi_dome_diameter  = 6;
 pi_dome_height    = 6;                 // space under the board
 pi_screw_hole_diameter = 2.8;          // M2.5 clearance, through dome and plate
+pi_nut_width_af   = 5.0;               // M2.5 hex nut (ISO 4032) width across flats
+pi_nut_clearance  = 0.3;               // added to the width across flats for FDM
+pi_nut_pocket_depth = 4;               // pocket on the underside; nut 2 mm thick sits 2 mm deep,
+                                       // so an M2.5x16 from the top grips fully and doesn't stick out
 
 // =========================
 // Derived values
@@ -125,4 +129,8 @@ module pi_screw_holes() {
     for (h = pi_holes)
         translate([h[0], h[1], -eps])
             cylinder(d = pi_screw_hole_diameter, h = plate_thickness + pi_dome_height + 2 * eps, $fn = 24);
+    // hex nut pockets on the underside
+    for (h = pi_holes)
+        translate([h[0], h[1], -eps])
+            cylinder(d = (pi_nut_width_af + pi_nut_clearance) / cos(30), h = pi_nut_pocket_depth + eps, $fn = 6);
 }
