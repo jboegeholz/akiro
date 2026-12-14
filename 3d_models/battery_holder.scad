@@ -1,6 +1,6 @@
 // Battery tray for the URGENEX 2200 mAh LiPo (80 x 36 x 28 mm), level 1.
 // Battery lies flat, long side along Y, cables to the rear (-Y): the rear
-// wall is open. Held down by a hook-and-loop strap through slots in the side
+// wall is open. Held down by one hook-and-loop strap through slots in the side
 // walls. Screwed to the baseplate with 4 M3 screws through side tabs into
 // captive nuts on the underside of the baseplate.
 
@@ -20,7 +20,7 @@ corner_radius   = 2;
 // Strap slots in the side walls, at floor level
 strap_width  = 22;             // for 20 mm hook-and-loop strap
 strap_height = 3;
-strap_ys     = [-22, 22];      // slot centres along Y
+strap_ys     = [0];           // slot centres along Y (one strap in the middle, clear of the tabs)
 
 // Mounting tabs (left and right)
 tab_thickness = 4;
@@ -28,6 +28,10 @@ tab_width     = 10;            // X, outside the wall
 tab_length    = 12;            // Y
 tab_ys        = [-28, 28];     // tab centres along Y
 mount_hole_diameter = 3.4;     // M3 clearance
+
+// Gussets on both sides of each tab, from the wall down to the tab
+gusset_thickness = 2;
+gusset_height    = 10;         // at the wall, above the tab
 
 // =========================
 // Derived values
@@ -53,6 +57,16 @@ difference() {
         for (sx = [-1, 1], y = tab_ys)
             translate([sx * mount_hole_x, y, tab_thickness / 2])
                 cube([tab_width + 2 * corner_radius, tab_length, tab_thickness], center = true);
+        // gussets
+        for (sx = [-1, 1], y = tab_ys, sy = [-1, 1])
+            mirror([sx < 0 ? 1 : 0, 0, 0])
+                translate([0, y + sy * (tab_length - gusset_thickness) / 2 - gusset_thickness / 2, 0])
+                    hull() {
+                        translate([outer[0] / 2 - eps, 0, 0])
+                            cube([eps, gusset_thickness, tab_thickness + gusset_height]);
+                        translate([outer[0] / 2 + tab_width - eps, 0, 0])
+                            cube([eps, gusset_thickness, tab_thickness]);
+                    }
     }
 
     // battery pocket
