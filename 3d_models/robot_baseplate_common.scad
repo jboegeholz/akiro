@@ -49,8 +49,7 @@ pi_from_left      = 19;                // left edge of baseplate to left edge of
                                        // (keeps 2 mm to the Ø8 standoff at the inner corner hole)
 pi_dome_diameter  = 6;
 pi_dome_height    = 6;                 // space under the board
-pi_screw_hole_diameter = 2.2;          // core hole for M2.5 screws, self-tapping
-pi_screw_hole_depth    = 8;            // from the top of the dome
+pi_screw_hole_diameter = 2.8;          // M2.5 clearance, through dome and plate
 
 // =========================
 // Derived values
@@ -124,6 +123,6 @@ module pi_domes() {
 
 module pi_screw_holes() {
     for (h = pi_holes)
-        translate([h[0], h[1], plate_thickness + pi_dome_height - pi_screw_hole_depth])
-            cylinder(d = pi_screw_hole_diameter, h = pi_screw_hole_depth + eps, $fn = 24);
+        translate([h[0], h[1], -eps])
+            cylinder(d = pi_screw_hole_diameter, h = plate_thickness + pi_dome_height + 2 * eps, $fn = 24);
 }
