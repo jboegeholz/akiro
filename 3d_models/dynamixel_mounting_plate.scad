@@ -1,5 +1,6 @@
 // Dynamixel mounting plate (rebuild of "dynamixel_mounting_plate.3mf", v10)
-// Base plate screwed to the chassis with 4 counterbored screws,
+// Base plate screwed to the chassis with 4 M3 screws from below into captive
+// hex nuts (nut pockets on the top side, so screws can be fitted with the servo mounted),
 // two side walls and four lugs with horizontal screw holes for the servo.
 
 $fn = 64;
@@ -11,10 +12,12 @@ plate_width  = 52.87;   // X, outside of the side walls
 plate_length = 34.5;    // Y
 base_thickness = 5;
 
-// Mounting holes in the base (screws inserted from the top)
+// Mounting holes in the base: screw from below, M3 hex nut (ISO 4032) in a pocket on top
 base_hole_diameter = 3.2;          // M3 clearance
-base_cb_diameter   = 6;            // counterbore for the screw head
-base_cb_depth      = 3.2;
+nut_width_af  = 5.5;               // M3 nut width across flats
+nut_thickness = 2.4;
+nut_clearance = 0.3;               // added to the width across flats for FDM
+nut_pocket_depth = nut_thickness + 0.2;   // nut sits slightly below the surface
 base_hole_x  = 13.5;               // +/- X
 base_hole_ys = [6.75, -7.25];      // Y positions (as in the original)
 
@@ -81,10 +84,11 @@ difference() {
             translate([0, plate_length / 2 - lug_thickness, 0]) lug();
     }
 
-    // base mounting holes with counterbore from the top
+    // base mounting holes with hex nut pocket from the top
     for (x = [-base_hole_x, base_hole_x], y = base_hole_ys) translate([x, y, 0]) {
         translate([0, 0, -eps]) cylinder(d = base_hole_diameter, h = base_thickness + 2 * eps);
-        translate([0, 0, base_thickness - base_cb_depth]) cylinder(d = base_cb_diameter, h = base_cb_depth + eps);
+        translate([0, 0, base_thickness - nut_pocket_depth])
+            cylinder(d = (nut_width_af + nut_clearance) / cos(30), h = nut_pocket_depth + eps, $fn = 6);
     }
 
     // lug holes
