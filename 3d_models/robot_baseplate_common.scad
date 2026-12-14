@@ -1,0 +1,129 @@
+// Robot baseplate - shared parameters and modules (no geometry of its own).
+// Used by robot_baseplate_level1.scad and robot_baseplate_level2.scad.
+//
+// Rectangular plate with rounded corners and M3 holes in each corner for
+// 8 mm aluminium standoffs (female M3 thread). Two hole sets per corner; the
+// standoffs alternate between the outer and inner set from level to level,
+// so the counterbores swap sides:
+//  - level 1: outer set head below, inner set head on top
+//  - level 2: outer set head on top, inner set head below
+//
+// Coordinates: driving direction is +Y, rear edge is -Y, left is -X.
+
+$fn = 128;
+
+// =========================
+// Parameters
+// =========================
+plate_width  = 160;   // X
+plate_length = 180;   // Y
+plate_thickness = 10; // Z
+corner_radius = 20;
+
+// Corner holes for M3 screws into the standoffs
+corner_hole_diameter = 3.4;       // M3 clearance
+corner_cb_diameter   = 6.5;       // counterbore for an ISO 4762 / DIN 912 head (5.5 mm)
+corner_cb_depth      = 3.5;       // head height 3 mm + 0.5
+corner_hole_edge_distance = 10;   // outer hole centre to rounded plate edge (standoff Ø8 -> 6 mm margin)
+inner_hole_spacing = 15;          // inner hole centre to outer hole centre, along the long side (Y) towards the middle
+
+// Motor mounting plates (dynamixel_mounting_plate.scad), left and right - level 1.
+// The plate's 52.87 mm side runs along Y, its outer edge is flush with the
+// long side of the baseplate. Screws M3x10 go in from below into captive nuts.
+motor_plate_width  = 52.87;            // mounting plate size, along Y here
+motor_plate_depth  = 34.5;             // along X here
+motor_plate_center_from_rear = 65;     // rear edge of baseplate to mounting plate centre
+motor_hole_x  = 13.5;                  // hole pattern in mounting plate coords (see dynamixel_mounting_plate.scad)
+motor_hole_ys = [6.75, -7.25];
+motor_hole_diameter = 3.4;             // M3 clearance
+motor_cb_diameter   = 6.5;             // counterbore on the underside for the screw head
+motor_cb_depth      = 4.5;             // so an M3x10 ends inside the nut without sticking out
+
+// Raspberry Pi 5 on printed domes, rear left - level 2.
+// Long side along Y, ports (USB/Ethernet) towards the rear.
+pi_board_size     = [56, 85];          // X, Y (board rotated: long side along Y)
+pi_hole_pattern   = [49, 58];          // hole spacing X, Y
+pi_hole_inset     = 3.5;               // hole centre to board edge (side and SD card end)
+pi_from_rear      = 30;                // rear edge of baseplate to rear edge of the board
+pi_from_left      = 19;                // left edge of baseplate to left edge of the board
+                                       // (keeps 2 mm to the Ø8 standoff at the inner corner hole)
+pi_dome_diameter  = 6;
+pi_dome_height    = 6;                 // space under the board
+pi_screw_hole_diameter = 2.2;          // core hole for M2.5 screws, self-tapping
+pi_screw_hole_depth    = 8;            // from the top of the dome
+
+// =========================
+// Derived values
+// =========================
+eps = 0.01;
+
+// Outer holes sit on the corner's bisector, concentric with the corner rounding
+function corner_hole_pos(edge_distance) =
+    let(o = (corner_radius - edge_distance) / sqrt(2))
+    [plate_width / 2 - corner_radius + o, plate_length / 2 - corner_radius + o];
+
+outer_hole = corner_hole_pos(corner_hole_edge_distance);
+inner_hole = outer_hole - [0, inner_hole_spacing];   // shifted parallel to the long side
+
+// Centre of the right mounting plate; the left one is mirrored in X
+motor_plate_center = [plate_width / 2 - motor_plate_depth / 2,
+                      -plate_length / 2 + motor_plate_center_from_rear];
+// Mounting plate rotated by 90°: its local (x, y) becomes (-y, x).
+// The 6.75 mm row of the hole pattern points towards the middle of the robot.
+motor_holes = [for (x = [-motor_hole_x, motor_hole_x], y = motor_hole_ys)
+                   motor_plate_center + [-y, x]];
+
+// Pi board origin = rear left corner; the holes sit at the SD card end (front)
+pi_origin = [-plate_width / 2 + pi_from_left, -plate_length / 2 + pi_from_rear];
+pi_holes = [for (i = [0, 1], j = [0, 1])
+                pi_origin + [pi_hole_inset + i * pi_hole_pattern[0],
+                             pi_board_size[1] - pi_hole_inset - j * pi_hole_pattern[1]]];
+
+// =========================
+// Modules
+// =========================
+module rounded_rect(w, l, r) {
+    offset(r = r) square([w - 2 * r, l - 2 * r], center = true);
+}
+
+module plate_body() {
+    linear_extrude(height = plate_thickness)
+        rounded_rect(plate_width, plate_length, corner_radius);
+}
+
+// counterbore_top = false: head on the underside, true: head on the top side
+module corner_hole(counterbore_top = false) {
+    translate([0, 0, -eps])
+        cylinder(d = corner_hole_diameter, h = plate_thickness + 2 * eps);
+    translate([0, 0, counterbore_top ? plate_thickness - corner_cb_depth : -eps])
+        cylinder(d = corner_cb_diameter, h = corner_cb_depth + eps);
+}
+
+// All 8 corner holes; outer_head_on_top selects the counterbore sides
+module corner_holes(outer_head_on_top = false) {
+    for (sx = [-1, 1], sy = [-1, 1]) {
+        translate([sx * outer_hole[0], sy * outer_hole[1], 0]) corner_hole(counterbore_top = outer_head_on_top);
+        translate([sx * inner_hole[0], sy * inner_hole[1], 0]) corner_hole(counterbore_top = !outer_head_on_top);
+    }
+}
+
+module motor_holes() {
+    for (mx = [0, 1]) mirror([mx, 0, 0])
+        for (h = motor_holes) translate([h[0], h[1], 0]) {
+            translate([0, 0, -eps])
+                cylinder(d = motor_hole_diameter, h = plate_thickness + 2 * eps);
+            translate([0, 0, -eps])
+                cylinder(d = motor_cb_diameter, h = motor_cb_depth + eps);
+        }
+}
+
+module pi_domes() {
+    for (h = pi_holes) translate([h[0], h[1], plate_thickness - eps])
+        cylinder(d = pi_dome_diameter, h = pi_dome_height + eps, $fn = 48);
+}
+
+module pi_screw_holes() {
+    for (h = pi_holes)
+        translate([h[0], h[1], plate_thickness + pi_dome_height - pi_screw_hole_depth])
+            cylinder(d = pi_screw_hole_diameter, h = pi_screw_hole_depth + eps, $fn = 24);
+}
