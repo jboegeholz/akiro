@@ -40,11 +40,11 @@ motor_cb_diameter   = 6.5;             // counterbore on the underside for the s
 motor_cb_depth      = 4.5;             // so an M3x10 ends inside the nut without sticking out
 
 // Raspberry Pi 5 on printed domes, rear left - level 2.
-// Long side along Y, ports (USB/Ethernet) towards the rear.
+// Long side along Y, SD card towards the rear, ports (USB/Ethernet) towards the front.
 pi_board_size     = [56, 85];          // X, Y (board rotated: long side along Y)
 pi_hole_pattern   = [49, 58];          // hole spacing X, Y
 pi_hole_inset     = 3.5;               // hole centre to board edge (side and SD card end)
-pi_from_rear      = 30;                // rear edge of baseplate to rear edge of the board
+pi_from_rear      = 20;                // rear edge of baseplate to rear edge of the board (SD card end)
 pi_from_left      = 19;                // left edge of baseplate to left edge of the board
                                        // (keeps 2 mm to the Ø8 standoff at the inner corner hole)
 pi_dome_diameter  = 6;
@@ -54,6 +54,15 @@ pi_nut_width_af   = 5.0;               // M2.5 hex nut (ISO 4032) width across f
 pi_nut_clearance  = 0.3;               // added to the width across flats for FDM
 pi_nut_pocket_depth = 4;               // pocket on the underside; nut 2 mm thick sits 2 mm deep,
                                        // so an M2.5x16 from the top grips fully and doesn't stick out
+
+// Cable slot in the middle of the plate (X = 0), next to the Pi's USB-C power
+// port, to pull the power cables down to level 1. Pi 5: USB-C sits on the long
+// edge opposite the GPIO header, 11.2 mm from the SD card end -> here on the
+// right long edge of the board, facing the middle of the plate.
+pi_usbc_from_sd_end = 11.2;
+pi_cable_slot_size  = [15, 30];        // X, Y - wide enough for a USB-A plug (~16 x 8) at an angle
+pi_cable_slot_radius = 3;
+pi_cable_slot_behind_usbc = 3;         // slot starts this far behind the USB-C port (clears the rear right dome)
 
 // Pi AI Camera holder (pi_ai_camera_holder.scad), front centre - level 2.
 // M3x12 from the top through the holder base into captive nuts on the underside.
@@ -87,11 +96,16 @@ motor_plate_center = [plate_width / 2 - motor_plate_depth / 2,
 motor_holes = [for (x = [-motor_hole_x, motor_hole_x], y = motor_hole_ys)
                    motor_plate_center + [-y, x]];
 
-// Pi board origin = rear left corner; the holes sit at the SD card end (front)
+// Pi board origin = rear left corner; SD card end at the rear, USB/Ethernet at the front.
+// The holes sit at the SD card end.
 pi_origin = [-plate_width / 2 + pi_from_left, -plate_length / 2 + pi_from_rear];
 pi_holes = [for (i = [0, 1], j = [0, 1])
                 pi_origin + [pi_hole_inset + i * pi_hole_pattern[0],
-                             pi_board_size[1] - pi_hole_inset - j * pi_hole_pattern[1]]];
+                             pi_hole_inset + j * pi_hole_pattern[1]]];
+
+// Slot centre: left of the board, centred on the USB-C port
+pi_usbc_y = pi_origin[1] + pi_usbc_from_sd_end;
+pi_cable_slot_center = [0, pi_usbc_y - pi_cable_slot_behind_usbc + pi_cable_slot_size[1] / 2];
 
 cam_holder_front_y = plate_length / 2 - cam_holder_front_from_edge;
 cam_holder_holes = [for (sx = [-1, 1])
@@ -157,4 +171,11 @@ module cam_holder_holes() {
         translate([0, 0, -eps])
             cylinder(d = (cam_nut_width_af + cam_nut_clearance) / cos(30), h = cam_nut_pocket_depth + eps, $fn = 6);
     }
+}
+
+module pi_cable_slot() {
+    translate([pi_cable_slot_center[0], pi_cable_slot_center[1], -eps])
+        linear_extrude(height = plate_thickness + 2 * eps)
+            offset(r = pi_cable_slot_radius)
+                square(pi_cable_slot_size - 2 * [pi_cable_slot_radius, pi_cable_slot_radius], center = true);
 }
