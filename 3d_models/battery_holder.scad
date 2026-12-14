@@ -27,6 +27,7 @@ tab_thickness = 4;
 tab_width     = 10;            // X, outside the wall
 tab_length    = 12;            // Y
 tab_ys        = [-28, 28];     // tab centres along Y
+tab_radius    = 3;             // rounding of the outer tab corners
 mount_hole_diameter = 3.4;     // M3 clearance
 
 // Gussets on both sides of each tab, from the wall down to the tab
@@ -55,8 +56,11 @@ difference() {
         linear_extrude(height = height) rounded_rect(outer, corner_radius);
         // tabs
         for (sx = [-1, 1], y = tab_ys)
-            translate([sx * mount_hole_x, y, tab_thickness / 2])
-                cube([tab_width + 2 * corner_radius, tab_length, tab_thickness], center = true);
+            mirror([sx < 0 ? 1 : 0, 0, 0])
+                translate([outer[0] / 2 - wall_thickness, y - tab_length / 2, 0])
+                    linear_extrude(height = tab_thickness)
+                        offset(r = tab_radius) offset(delta = -tab_radius)
+                            square([wall_thickness + tab_width, tab_length]);
         // gussets
         for (sx = [-1, 1], y = tab_ys, sy = [-1, 1])
             mirror([sx < 0 ? 1 : 0, 0, 0])
@@ -64,7 +68,7 @@ difference() {
                     hull() {
                         translate([outer[0] / 2 - eps, 0, 0])
                             cube([eps, gusset_thickness, tab_thickness + gusset_height]);
-                        translate([outer[0] / 2 + tab_width - eps, 0, 0])
+                        translate([outer[0] / 2 + tab_width - tab_radius, 0, 0])
                             cube([eps, gusset_thickness, tab_thickness]);
                     }
     }
