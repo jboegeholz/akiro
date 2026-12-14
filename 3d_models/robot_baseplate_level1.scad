@@ -1,4 +1,5 @@
-// Robot baseplate, level 1 (bottom): motor mounting plates, battery tray.
+// Robot baseplate, level 1 (bottom): motor mounting plates, battery tray,
+// ball caster underneath (front centre).
 // Corner holes: outer set head below, inner set head on top.
 // Parameters: see robot_baseplate_common.scad
 
@@ -9,9 +10,11 @@ difference() {
     corner_holes(outer_head_on_top = false);
     motor_holes();
     battery_holes();
+    caster_holes();
 }
 
 echo(str("Outer holes at X=±", outer_hole[0], " Y=±", outer_hole[1], " (head below)"));
 echo(str("Inner holes at X=±", inner_hole[0], " Y=±", inner_hole[1], " (head on top)"));
 echo(str("Motor holes (right side, mirrored left): ", motor_holes));
 echo(str("Battery holes: ", battery_holes));
+echo(str("Caster holes: ", caster_holes, ", ground clearance ", ground_clearance, " mm, caster pocket depth ", caster_pocket_depth, " mm"));

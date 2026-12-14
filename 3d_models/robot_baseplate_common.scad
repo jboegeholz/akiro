@@ -47,6 +47,24 @@ battery_hole_ys       = [-28, 28];     // = tab_ys in battery_holder.scad
 battery_hole_diameter = 3.4;           // M3 clearance
 // (nut pocket: same as the camera holder, see cam_nut_*)
 
+// Ball caster under level 1: Pololu #952 (1/2" plastic ball), front centre.
+// Caster height 13.5 mm (+1.6 / +3.2 mm with the included spacers). It sits in a
+// pocket on the underside so the plate stays level: the plate underside is only
+// wheel radius - axle height above the floor.
+// 2 M2 screws from below into blind self-tapping holes in the pocket floor.
+wheel_diameter        = 81;
+servo_axle_above_plate = 22;           // axle above the top of level 1: mounting plate base 5 mm
+                                       // + half the servo height 34/2 (Dynamixel XL430/XM430 form factor)
+caster_height         = 13.5;          // floor to mounting face
+caster_flange_length  = 20.3;          // X
+caster_body_diameter  = 15.2;
+caster_lobe_radius    = 2.8;
+caster_pocket_clearance = 0.3;
+caster_from_front     = 15;            // front edge of baseplate to caster centre
+caster_hole_spacing   = 14.7;          // X
+caster_hole_diameter  = 1.8;           // core hole for M2 self-tapping
+caster_hole_depth     = 4.5;           // into the pocket floor -> M2x6
+
 // Raspberry Pi 5 on printed domes, rear left - level 2.
 // Long side along Y, SD card towards the rear, ports (USB/Ethernet) towards the front.
 pi_board_size     = [56, 85];          // X, Y (board rotated: long side along Y)
@@ -116,6 +134,13 @@ pi_usbc_y = pi_origin[1] + pi_usbc_from_sd_end;
 pi_cable_slot_center = [0, pi_usbc_y - pi_cable_slot_behind_usbc + pi_cable_slot_size[1] / 2];
 
 battery_holes = [for (sx = [-1, 1], y = battery_hole_ys) [sx * battery_hole_x, battery_center_y + y]];
+
+caster_center = [0, plate_length / 2 - caster_from_front];
+ground_clearance = wheel_diameter / 2 - (plate_thickness + servo_axle_above_plate);
+caster_pocket_depth = caster_height - ground_clearance;
+assert(caster_pocket_depth >= 0, "caster too short: use a spacer under the caster instead of a pocket");
+assert(caster_pocket_depth <= plate_thickness - 3, "caster pocket too deep for the plate");
+caster_holes = [for (sx = [-1, 1]) caster_center + [sx * caster_hole_spacing / 2, 0]];
 
 cam_holder_front_y = plate_length / 2 - cam_holder_front_from_edge;
 cam_holder_holes = [for (sx = [-1, 1])
@@ -200,4 +225,18 @@ module m3_nut_hole(d = 3.4) {
 
 module battery_holes() {
     for (h = battery_holes) translate([h[0], h[1], 0]) m3_nut_hole(battery_hole_diameter);
+}
+
+module caster_holes() {
+    // pocket for the caster flange/body
+    translate([caster_center[0], caster_center[1], -eps])
+        linear_extrude(height = caster_pocket_depth + eps)
+            offset(delta = caster_pocket_clearance) hull() {
+                circle(d = caster_body_diameter, $fn = 64);
+                for (sx = [-1, 1])
+                    translate([sx * (caster_flange_length / 2 - caster_lobe_radius), 0])
+                        circle(r = caster_lobe_radius, $fn = 32);
+            }
+    for (h = caster_holes) translate([h[0], h[1], caster_pocket_depth - eps])
+        cylinder(d = caster_hole_diameter, h = caster_hole_depth + eps, $fn = 24);
 }
