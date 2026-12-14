@@ -39,6 +39,14 @@ motor_hole_diameter = 3.4;             // M3 clearance
 motor_cb_diameter   = 6.5;             // counterbore on the underside for the screw head
 motor_cb_depth      = 4.5;             // so an M3x10 ends inside the nut without sticking out
 
+// Battery tray (battery_holder.scad), centred in X, on the motor axis - level 1.
+// M3x12 from the top through the tray tabs into captive nuts on the underside.
+battery_center_y      = motor_plate_center_from_rear - plate_length / 2;   // on the motor axis
+battery_hole_x        = 25.5;          // = mount_hole_x in battery_holder.scad
+battery_hole_ys       = [-28, 28];     // = tab_ys in battery_holder.scad
+battery_hole_diameter = 3.4;           // M3 clearance
+// (nut pocket: same as the camera holder, see cam_nut_*)
+
 // Raspberry Pi 5 on printed domes, rear left - level 2.
 // Long side along Y, SD card towards the rear, ports (USB/Ethernet) towards the front.
 pi_board_size     = [56, 85];          // X, Y (board rotated: long side along Y)
@@ -106,6 +114,8 @@ pi_holes = [for (i = [0, 1], j = [0, 1])
 // Slot centre: left of the board, centred on the USB-C port
 pi_usbc_y = pi_origin[1] + pi_usbc_from_sd_end;
 pi_cable_slot_center = [0, pi_usbc_y - pi_cable_slot_behind_usbc + pi_cable_slot_size[1] / 2];
+
+battery_holes = [for (sx = [-1, 1], y = battery_hole_ys) [sx * battery_hole_x, battery_center_y + y]];
 
 cam_holder_front_y = plate_length / 2 - cam_holder_front_from_edge;
 cam_holder_holes = [for (sx = [-1, 1])
@@ -178,4 +188,16 @@ module pi_cable_slot() {
         linear_extrude(height = plate_thickness + 2 * eps)
             offset(r = pi_cable_slot_radius)
                 square(pi_cable_slot_size - 2 * [pi_cable_slot_radius, pi_cable_slot_radius], center = true);
+}
+
+// M3 through hole with a hex nut pocket on the underside (camera holder, battery tray)
+module m3_nut_hole(d = 3.4) {
+    translate([0, 0, -eps])
+        cylinder(d = d, h = plate_thickness + 2 * eps, $fn = 24);
+    translate([0, 0, -eps])
+        cylinder(d = (cam_nut_width_af + cam_nut_clearance) / cos(30), h = cam_nut_pocket_depth + eps, $fn = 6);
+}
+
+module battery_holes() {
+    for (h = battery_holes) translate([h[0], h[1], 0]) m3_nut_hole(battery_hole_diameter);
 }

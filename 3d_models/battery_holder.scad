@@ -1,0 +1,77 @@
+// Battery tray for the URGENEX 2200 mAh LiPo (80 x 36 x 28 mm), level 1.
+// Battery lies flat, long side along Y, cables to the rear (-Y): the rear
+// wall is open. Held down by a hook-and-loop strap through slots in the side
+// walls. Screwed to the baseplate with 4 M3 screws through side tabs into
+// captive nuts on the underside of the baseplate.
+
+$fn = 48;
+
+// =========================
+// Parameters
+// =========================
+battery_size = [36, 80, 28];   // X, Y, Z
+clearance    = 0.5;            // per side
+
+floor_thickness = 2;
+wall_thickness  = 2;
+wall_height     = 12;          // above the floor
+corner_radius   = 2;
+
+// Strap slots in the side walls, at floor level
+strap_width  = 22;             // for 20 mm hook-and-loop strap
+strap_height = 3;
+strap_ys     = [-22, 22];      // slot centres along Y
+
+// Mounting tabs (left and right)
+tab_thickness = 4;
+tab_width     = 10;            // X, outside the wall
+tab_length    = 12;            // Y
+tab_ys        = [-28, 28];     // tab centres along Y
+mount_hole_diameter = 3.4;     // M3 clearance
+
+// =========================
+// Derived values
+// =========================
+eps = 0.01;
+inner = [battery_size[0] + 2 * clearance, battery_size[1] + 2 * clearance];
+outer = inner + 2 * [wall_thickness, wall_thickness];
+height = floor_thickness + wall_height;
+mount_hole_x = outer[0] / 2 + tab_width / 2;
+
+// =========================
+// Model
+// =========================
+module rounded_rect(size, r) {
+    offset(r = r) square(size - 2 * [r, r], center = true);
+}
+
+difference() {
+    union() {
+        // tray
+        linear_extrude(height = height) rounded_rect(outer, corner_radius);
+        // tabs
+        for (sx = [-1, 1], y = tab_ys)
+            translate([sx * mount_hole_x, y, tab_thickness / 2])
+                cube([tab_width + 2 * corner_radius, tab_length, tab_thickness], center = true);
+    }
+
+    // battery pocket
+    translate([0, 0, floor_thickness])
+        linear_extrude(height = height) rounded_rect(inner, 1);
+
+    // open rear wall for the cables
+    translate([-inner[0] / 2, -outer[1] / 2 - eps, floor_thickness])
+        cube([inner[0], wall_thickness + 2 * eps, height]);
+
+    // strap slots through both side walls
+    for (y = strap_ys)
+        translate([0, y, floor_thickness + strap_height / 2])
+            cube([outer[0] + 2 * eps, strap_width, strap_height], center = true);
+
+    // mounting holes
+    for (sx = [-1, 1], y = tab_ys)
+        translate([sx * mount_hole_x, y, -eps])
+            cylinder(d = mount_hole_diameter, h = tab_thickness + 2 * eps);
+}
+
+echo(str("Mounting holes at X=±", mount_hole_x, " Y=", tab_ys, " (relative to the tray centre)"));
