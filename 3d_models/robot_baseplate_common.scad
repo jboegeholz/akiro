@@ -17,19 +17,19 @@ $fn = 128;
 // =========================
 plate_width  = 160;   // X
 plate_length = 180;   // Y
-plate_thickness = 10; // Z
+plate_thickness = 8;  // Z
 corner_radius = 20;
 
 // Corner holes for M3 screws into the standoffs
 corner_hole_diameter = 3.4;       // M3 clearance
 corner_cb_diameter   = 6.5;       // counterbore for an ISO 4762 / DIN 912 head (5.5 mm)
-corner_cb_depth      = 3.5;       // head height 3 mm + 0.5
+corner_cb_depth      = 3.5;       // head height 3 mm + 0.5 -> M3x10 into the standoffs
 corner_hole_edge_distance = 10;   // outer hole centre to rounded plate edge (standoff Ø8 -> 6 mm margin)
 inner_hole_spacing = 15;          // inner hole centre to outer hole centre, along the long side (Y) towards the middle
 
 // Motor mounting plates (dynamixel_mounting_plate.scad), left and right - level 1.
 // The plate's 52.87 mm side runs along Y, its outer edge is flush with the
-// long side of the baseplate. Screws M3x10 go in from below into captive nuts.
+// long side of the baseplate. Screws M3x8 go in from below into captive nuts.
 motor_plate_width  = 52.87;            // mounting plate size, along Y here
 motor_plate_depth  = 34.5;             // along X here
 motor_plate_center_from_rear = 65;     // rear edge of baseplate to mounting plate centre
@@ -37,33 +37,33 @@ motor_hole_x  = 13.5;                  // hole pattern in mounting plate coords 
 motor_hole_ys = [6.75, -7.25];
 motor_hole_diameter = 3.4;             // M3 clearance
 motor_cb_diameter   = 6.5;             // counterbore on the underside for the screw head
-motor_cb_depth      = 4.5;             // so an M3x10 ends inside the nut without sticking out
+motor_cb_depth      = 4.5;             // so an M3x8 ends inside the nut without sticking out
 
 // Battery tray (battery_holder.scad), centred in X, on the motor axis - level 1.
-// M3x12 from the top through the tray tabs into captive nuts on the underside.
+// M3x10 from the top through the tray tabs into captive nuts on the underside.
 battery_center_y      = motor_plate_center_from_rear - plate_length / 2;   // on the motor axis
 battery_hole_x        = 25.5;          // = mount_hole_x in battery_holder.scad
 battery_hole_ys       = [-28, 28];     // = tab_ys in battery_holder.scad
 battery_hole_diameter = 3.4;           // M3 clearance
 // (nut pocket: same as the camera holder, see cam_nut_*)
 
-// Ball caster under level 1: Pololu #952 (1/2" plastic ball), front centre.
-// Caster height 13.5 mm (+1.6 / +3.2 mm with the included spacers). It sits in a
-// pocket on the underside so the plate stays level: the plate underside is only
-// wheel radius - axle height above the floor.
-// 2 M2 screws from below into blind self-tapping holes in the pocket floor.
-wheel_diameter        = 81;
+// Ball caster under level 1: Pololu #952 (1/2" plastic ball), front centre,
+// screwed directly to the underside. Caster height 13.5 mm (+1.6 / +3.2 mm with
+// the included spacers) sets the ground clearance; the wheel diameter follows
+// from it (required_wheel_diameter, used by wheel.scad).
+// 2x M2x10 from below through the caster flange into hex nuts in pockets on the top side.
 servo_axle_above_plate = 22;           // axle above the top of level 1: mounting plate base 5 mm
                                        // + half the servo height 34/2 (Dynamixel XL430/XM430 form factor)
 caster_height         = 13.5;          // floor to mounting face
 caster_flange_length  = 20.3;          // X
 caster_body_diameter  = 15.2;
 caster_lobe_radius    = 2.8;
-caster_pocket_clearance = 0.3;
 caster_from_front     = 15;            // front edge of baseplate to caster centre
 caster_hole_spacing   = 14.7;          // X
-caster_hole_diameter  = 1.8;           // core hole for M2 self-tapping
-caster_hole_depth     = 4.5;           // into the pocket floor -> M2x6
+caster_hole_diameter  = 2.4;           // M2 clearance
+caster_nut_width_af   = 4.0;           // M2 hex nut (ISO 4032)
+caster_nut_clearance  = 0.3;
+caster_nut_pocket_depth = 2.5;         // from the top; the M2x10 ends inside the nut, nothing sticks out
 
 // RPLIDAR A1M8 on its own metal feet, centred on the plate - level 3.
 // Dimensions from the Slamtec datasheet (Fig. 5-2), lidar frame: origin = rotation
@@ -84,12 +84,18 @@ lidar_base_width    = 70.36;
 lidar_hole_boss_radius = 4;            // platform rim around the mounting holes
 lidar_connector_x   = 26;              // connectors under the platform (motor axis - 19.5)
 
-lidar_feet_height   = 26;              // mounting face above the plate = length of the metal feet - MEASURE
+lidar_feet_height   = 25;              // mounting face above the plate = length of the metal feet
                                        // (must be > 21 mm, the motor hangs 21 mm below the mounting face)
 lidar_screw_hole_diameter = 2.8;       // M2.5 clearance, screw from below into the feet
 lidar_screw_cb_diameter   = 5;         // counterbore on the underside for the screw head
 lidar_screw_cb_depth      = 2;
 lidar_cable_slot_size     = [16, 10];  // in the plate under the connectors, cable down to level 2
+
+// Lidar hood (lidar_hood.scad): two side tabs screwed to level 3, lidar frame.
+// M3x10 from the top through the tabs into captive nuts on the underside.
+hood_tab_x  = 10;                      // along the lidar axis, close to the middle of the hood
+hood_hole_y = 45.5;                    // hole centre left/right of the lidar axis
+// (nut pocket: same as the camera holder, see cam_nut_*)
 
 // Raspberry Pi 5 on printed domes, rear left - level 2.
 // Long side along Y, SD card towards the rear, ports (USB/Ethernet) towards the front.
@@ -105,7 +111,7 @@ pi_screw_hole_diameter = 2.8;          // M2.5 clearance, through dome and plate
 pi_nut_width_af   = 5.0;               // M2.5 hex nut (ISO 4032) width across flats
 pi_nut_clearance  = 0.3;               // added to the width across flats for FDM
 pi_nut_pocket_depth = 4;               // pocket on the underside; nut 2 mm thick sits 2 mm deep,
-                                       // so an M2.5x16 from the top grips fully and doesn't stick out
+                                       // so an M2.5x14 from the top grips fully and doesn't stick out
 
 // Cable slot in the middle of the plate (X = 0), next to the Pi's USB-C power
 // port, to pull the power cables down to level 1. Pi 5: USB-C sits on the long
@@ -117,7 +123,7 @@ pi_cable_slot_radius = 3;
 pi_cable_slot_behind_usbc = 3;         // slot starts this far behind the USB-C port (clears the rear right dome)
 
 // Pi AI Camera holder (pi_ai_camera_holder.scad), front centre - level 2.
-// M3x12 from the top through the holder base into captive nuts on the underside.
+// M3x10 from the top through the holder base into captive nuts on the underside.
 cam_holder_front_from_edge = 0;        // front edge of baseplate to front face of the holder upright
                                        // 0 = flush; the camera (bosses + board ~15 mm) sticks out in front
 cam_holder_hole_spacing = 20;          // = base_hole_spacing in pi_ai_camera_holder.scad
@@ -125,7 +131,7 @@ cam_holder_hole_y       = -13;         // = base_hole_y in pi_ai_camera_holder.s
 cam_holder_hole_diameter = 3.4;        // M3 clearance
 cam_nut_width_af   = 5.5;              // M3 hex nut (ISO 4032)
 cam_nut_clearance  = 0.3;
-cam_nut_pocket_depth = 4.4;            // nut 2.4 mm sits 2 mm deep -> M3x12 grips fully, doesn't stick out
+cam_nut_pocket_depth = 4.4;            // nut 2.4 mm sits 2 mm deep -> M3x10 grips fully, doesn't stick out
 
 // =========================
 // Derived values
@@ -162,15 +168,14 @@ pi_cable_slot_center = [0, pi_usbc_y - pi_cable_slot_behind_usbc + pi_cable_slot
 battery_holes = [for (sx = [-1, 1], y = battery_hole_ys) [sx * battery_hole_x, battery_center_y + y]];
 
 caster_center = [0, plate_length / 2 - caster_from_front];
-ground_clearance = wheel_diameter / 2 - (plate_thickness + servo_axle_above_plate);
-caster_pocket_depth = caster_height - ground_clearance;
-assert(caster_pocket_depth >= 0, "caster too short: use a spacer under the caster instead of a pocket");
-assert(caster_pocket_depth <= plate_thickness - 3, "caster pocket too deep for the plate");
+ground_clearance = caster_height;
+required_wheel_diameter = 2 * (ground_clearance + plate_thickness + servo_axle_above_plate);
 caster_holes = [for (sx = [-1, 1]) caster_center + [sx * caster_hole_spacing / 2, 0]];
 
 // Lidar frame -> plate: rotate so +x (motor) points to -Y
 function lidar_to_plate(p) = [p[1], -p[0]];
 lidar_holes = [for (h = lidar_holes_local) lidar_to_plate(h)];
+hood_holes = [for (sy = [-1, 1]) lidar_to_plate([hood_tab_x, sy * hood_hole_y])];
 lidar_scan_z = lidar_feet_height + lidar_scan_above_mount;   // above the plate top
 
 cam_holder_front_y = plate_length / 2 - cam_holder_front_from_edge;
@@ -259,17 +264,12 @@ module battery_holes() {
 }
 
 module caster_holes() {
-    // pocket for the caster flange/body
-    translate([caster_center[0], caster_center[1], -eps])
-        linear_extrude(height = caster_pocket_depth + eps)
-            offset(delta = caster_pocket_clearance) hull() {
-                circle(d = caster_body_diameter, $fn = 64);
-                for (sx = [-1, 1])
-                    translate([sx * (caster_flange_length / 2 - caster_lobe_radius), 0])
-                        circle(r = caster_lobe_radius, $fn = 32);
-            }
-    for (h = caster_holes) translate([h[0], h[1], caster_pocket_depth - eps])
-        cylinder(d = caster_hole_diameter, h = caster_hole_depth + eps, $fn = 24);
+    for (h = caster_holes) translate([h[0], h[1], 0]) {
+        translate([0, 0, -eps])
+            cylinder(d = caster_hole_diameter, h = plate_thickness + 2 * eps, $fn = 24);
+        translate([0, 0, plate_thickness - caster_nut_pocket_depth])
+            cylinder(d = (caster_nut_width_af + caster_nut_clearance) / cos(30), h = caster_nut_pocket_depth + eps, $fn = 6);
+    }
 }
 
 // ---- Level 3: lidar ----
@@ -278,6 +278,10 @@ module lidar_holes() {
         cylinder(d = lidar_screw_hole_diameter, h = plate_thickness + 2 * eps, $fn = 24);
         cylinder(d = lidar_screw_cb_diameter, h = lidar_screw_cb_depth + eps, $fn = 32);
     }
+}
+
+module hood_holes() {
+    for (h = hood_holes) translate([h[0], h[1], 0]) m3_nut_hole();
 }
 
 module lidar_cable_slot() {

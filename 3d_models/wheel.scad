@@ -10,6 +10,8 @@
 // Mounting: M2x10 through rim hub (3.5 mm under the head) and spacer (2.5 mm)
 // into the horn's threads. Print the rim with the web on the bed.
 
+include <robot_baseplate_common.scad>   // for required_wheel_diameter
+
 part = "both";   // "rim" | "tire" | "spacer" | "both"
 
 $fn = 128;
@@ -17,7 +19,7 @@ $fn = 128;
 // =========================
 // Parameters
 // =========================
-wheel_diameter = 81;      // over the tread
+wheel_diameter = required_wheel_diameter;   // over the tread, follows from caster height and plate thickness
 wheel_width    = 32;
 
 // Tyre (TPU)

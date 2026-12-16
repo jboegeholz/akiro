@@ -17,4 +17,4 @@ echo(str("Outer holes at X=±", outer_hole[0], " Y=±", outer_hole[1], " (head b
 echo(str("Inner holes at X=±", inner_hole[0], " Y=±", inner_hole[1], " (head on top)"));
 echo(str("Motor holes (right side, mirrored left): ", motor_holes));
 echo(str("Battery holes: ", battery_holes));
-echo(str("Caster holes: ", caster_holes, ", ground clearance ", ground_clearance, " mm, caster pocket depth ", caster_pocket_depth, " mm"));
+echo(str("Caster holes: ", caster_holes, ", ground clearance ", ground_clearance, " mm -> wheel diameter ", required_wheel_diameter, " mm"));

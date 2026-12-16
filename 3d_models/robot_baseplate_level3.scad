@@ -1,6 +1,7 @@
 // Robot baseplate, level 3 (top): RPLIDAR A1M8 on its own metal feet, centred,
 // motor to the rear. Cable slot under the lidar connectors down to level 2.
-// The hood (lidar_hood.scad) is held by the lidar's own top screws.
+// The hood (lidar_hood.scad) is screwed on with two side tabs (M3x10, captive
+// nuts on the underside).
 // Corner holes like level 1: inner set head on top (standoffs from level 2).
 // Parameters: see robot_baseplate_common.scad
 
@@ -13,6 +14,8 @@ difference() {
     corner_holes(outer_head_on_top = false);
     lidar_holes();
     lidar_cable_slot();
+    hood_holes();
 }
 
+echo(str("Hood holes: ", hood_holes));
 echo(str("Lidar holes: ", lidar_holes, ", scan plane ", lidar_scan_z, " mm above the plate top"));
