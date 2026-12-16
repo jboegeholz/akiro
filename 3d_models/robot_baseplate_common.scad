@@ -97,6 +97,20 @@ hood_tab_x  = 10;                      // along the lidar axis, close to the mid
 hood_hole_y = 45.5;                    // hole centre left/right of the lidar axis
 // (nut pocket: same as the camera holder, see cam_nut_*)
 
+// RPLIDAR USB adapter (STC-A0317-R03) under level 3, component side down, next to
+// the lidar cable slot. Lidar connector to the rear, micro USB to the front.
+// 4x M2x12 countersunk from below (board holes are countersunk) through board and
+// standoff into hex nuts in pockets on the top side (same pocket as the caster).
+// Dimensions measured from a photo with ruler (lidar-usb-pcb.jpg), about +-0.3 mm.
+usb_board_size      = [20, 35];        // X, Y
+usb_hole_pattern    = [14, 18.5];      // hole spacing X, Y
+usb_hole_from_rear  = 11.2;            // lidar connector edge to the rear hole row
+usb_board_center_x  = 20;
+usb_board_rear_y    = -10;             // lidar connector edge; leaves room for the cable from the slot
+usb_standoff_height = 3;
+usb_standoff_diameter = 5.5;
+usb_hole_diameter   = 2.6;             // M2 with extra play for the measuring tolerance
+
 // Raspberry Pi 5 on printed domes, rear left - level 2.
 // Long side along Y, SD card towards the rear, ports (USB/Ethernet) towards the front.
 pi_board_size     = [56, 85];          // X, Y (board rotated: long side along Y)
@@ -121,6 +135,22 @@ pi_usbc_from_sd_end = 11.2;
 pi_cable_slot_size  = [15, 30];        // X, Y - wide enough for a USB-A plug (~16 x 8) at an angle
 pi_cable_slot_radius = 3;
 pi_cable_slot_behind_usbc = 3;         // slot starts this far behind the USB-C port (clears the rear right dome)
+
+// DC-DC converter HW-851 (4x USB-A out) on printed domes, between battery tray and caster - level 1.
+// Long side along X: screw terminals to the right, USB to the left.
+// Screws from the top into captive nuts on the underside: terminal end 2x M2x14, USB end 1x M2.5x14.
+// Dimensions measured from a photo with ruler (dc-dc-converter.jpeg), about +-0.4 mm.
+dcdc_board_size      = [48, 39];       // X, Y (USB sockets stick out another 7.6 mm on the left)
+dcdc_board_right_x   = 40;             // terminal edge
+dcdc_board_center_y  = 45;             // clear of the battery tray (front at 17.5) and the caster
+dcdc_term_hole_from_edge = 2.3;        // terminal edge to the two holes next to it
+dcdc_term_hole_spacing   = 34.3;       // Y
+dcdc_usb_hole_distance   = 37.3;       // those holes to the single hole between the USB sockets, along X
+dcdc_dome_height     = 6;              // space for the solder joints, like the Pi
+dcdc_term_dome_diameter  = 5.5;
+dcdc_term_hole_diameter  = 2.6;        // M2 with extra play for the measuring tolerance
+dcdc_term_nut_pocket_depth = 4;        // M2 nut 1.6 mm, M2x14 ends inside the pocket
+// (USB end: M2.5 hole, dome and nut pocket same as the Pi, see pi_*)
 
 // Pi AI Camera holder (pi_ai_camera_holder.scad), front centre - level 2.
 // M3x10 from the top through the holder base into captive nuts on the underside.
@@ -165,6 +195,10 @@ pi_holes = [for (i = [0, 1], j = [0, 1])
 pi_usbc_y = pi_origin[1] + pi_usbc_from_sd_end;
 pi_cable_slot_center = [0, pi_usbc_y - pi_cable_slot_behind_usbc + pi_cable_slot_size[1] / 2];
 
+dcdc_term_x = dcdc_board_right_x - dcdc_term_hole_from_edge;
+dcdc_term_holes = [for (sy = [-1, 1]) [dcdc_term_x, dcdc_board_center_y + sy * dcdc_term_hole_spacing / 2]];
+dcdc_usb_hole = [dcdc_term_x - dcdc_usb_hole_distance, dcdc_board_center_y];
+
 battery_holes = [for (sx = [-1, 1], y = battery_hole_ys) [sx * battery_hole_x, battery_center_y + y]];
 
 caster_center = [0, plate_length / 2 - caster_from_front];
@@ -176,6 +210,9 @@ caster_holes = [for (sx = [-1, 1]) caster_center + [sx * caster_hole_spacing / 2
 function lidar_to_plate(p) = [p[1], -p[0]];
 lidar_holes = [for (h = lidar_holes_local) lidar_to_plate(h)];
 hood_holes = [for (sy = [-1, 1]) lidar_to_plate([hood_tab_x, sy * hood_hole_y])];
+usb_holes = [for (sx = [-1, 1], j = [0, 1])
+                 [usb_board_center_x + sx * usb_hole_pattern[0] / 2,
+                  usb_board_rear_y + usb_hole_from_rear + j * usb_hole_pattern[1]]];
 lidar_scan_z = lidar_feet_height + lidar_scan_above_mount;   // above the plate top
 
 cam_holder_front_y = plate_length / 2 - cam_holder_front_from_edge;
@@ -235,6 +272,25 @@ module pi_screw_holes() {
             cylinder(d = (pi_nut_width_af + pi_nut_clearance) / cos(30), h = pi_nut_pocket_depth + eps, $fn = 6);
 }
 
+module dcdc_domes() {
+    for (h = dcdc_term_holes) translate([h[0], h[1], plate_thickness - eps])
+        cylinder(d = dcdc_term_dome_diameter, h = dcdc_dome_height + eps, $fn = 48);
+    translate([dcdc_usb_hole[0], dcdc_usb_hole[1], plate_thickness - eps])
+        cylinder(d = pi_dome_diameter, h = dcdc_dome_height + eps, $fn = 48);
+}
+
+module dcdc_holes() {
+    h_total = plate_thickness + dcdc_dome_height + 2 * eps;
+    for (h = dcdc_term_holes) translate([h[0], h[1], -eps]) {
+        cylinder(d = dcdc_term_hole_diameter, h = h_total, $fn = 24);
+        cylinder(d = (caster_nut_width_af + caster_nut_clearance) / cos(30), h = dcdc_term_nut_pocket_depth + eps, $fn = 6);
+    }
+    translate([dcdc_usb_hole[0], dcdc_usb_hole[1], -eps]) {
+        cylinder(d = pi_screw_hole_diameter, h = h_total, $fn = 24);
+        cylinder(d = (pi_nut_width_af + pi_nut_clearance) / cos(30), h = pi_nut_pocket_depth + eps, $fn = 6);
+    }
+}
+
 module cam_holder_holes() {
     for (h = cam_holder_holes) translate([h[0], h[1], 0]) {
         translate([0, 0, -eps])
@@ -282,6 +338,20 @@ module lidar_holes() {
 
 module hood_holes() {
     for (h = hood_holes) translate([h[0], h[1], 0]) m3_nut_hole();
+}
+
+module usb_standoffs() {
+    for (h = usb_holes) translate([h[0], h[1], -usb_standoff_height])
+        cylinder(d = usb_standoff_diameter, h = usb_standoff_height + eps, $fn = 48);
+}
+
+module usb_holes() {
+    for (h = usb_holes) translate([h[0], h[1], 0]) {
+        translate([0, 0, -usb_standoff_height - eps])
+            cylinder(d = usb_hole_diameter, h = usb_standoff_height + plate_thickness + 2 * eps, $fn = 24);
+        translate([0, 0, plate_thickness - caster_nut_pocket_depth])
+            cylinder(d = (caster_nut_width_af + caster_nut_clearance) / cos(30), h = caster_nut_pocket_depth + eps, $fn = 6);
+    }
 }
 
 module lidar_cable_slot() {
