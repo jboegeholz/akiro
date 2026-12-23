@@ -12,7 +12,7 @@ find_package(akiro_interfaces REQUIRED)
 
 
 add_executable(system_monitor_node src/system_monitor_node.cpp)
-ament_target_dependencies(system_monitor_node rclcpp akiro_interfaces)
+target_link_libraries(system_monitor_node rclcpp::rclcpp   ${akiro_interfaces_TARGETS})
 
 install(TARGETS
         system_monitor_node
