@@ -47,7 +47,7 @@ akiro/
 │   ├── image_pipeline/       Submodul (ros-perception, humble)
 │   └── kinect_ros2/          Submodul (Fork, galactic-Branch)
 ├── test_opencv/              OpenCV-Experimente, HSV-Range-Detector, Tests
-├── 3d_models/                Druckteile (OpenSCAD-Quellen, STL in stl/), Lizenz CC BY-NC-SA 4.0
+├── 3d_models/                Druckteile (OpenSCAD-Quellen in scad/, STL in stl/), Lizenz CC BY-NC-SA 4.0
 ├── apt-requirements.txt, pip-requirements.txt
 ├── ros2-packages.lock        eingefrorene ROS-Paketversionen
 └── install_ros2_packages.yml Ansible-Playbook zur Installation aus dem Lock
