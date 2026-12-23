@@ -2,8 +2,13 @@ import math
 import time
 
 import rclpy
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import TransformStamped, Twist
+from nav_msgs.msg import Odometry
 from rclpy.node import Node
+from sensor_msgs.msg import JointState
+from tf2_ros import TransformBroadcaster
+
+from ball_tracker.wheel_odometry import WheelOdometry, to_signed_32
 
 try:
     from dynamixel_sdk import COMM_SUCCESS, PacketHandler, PortHandler
@@ -30,8 +35,8 @@ class OpenRBDriveBot(Node):
         self.left_motor_id = int(self.declare_parameter("left_motor_id", 1).value)
         self.right_motor_id = int(self.declare_parameter("right_motor_id", 2).value)
 
-        self.wheel_radius_m = float(self.declare_parameter("wheel_radius_m", 0.05).value)
-        self.wheel_base_m = float(self.declare_parameter("wheel_base_m", 0.2).value)
+        self.wheel_radius_m = float(self.declare_parameter("wheel_radius_m", 0.0435).value)
+        self.wheel_base_m = float(self.declare_parameter("wheel_base_m", 0.197).value)
         self.angular_gain = float(self.declare_parameter("angular_gain", 2.0).value)
         self.velocity_unit_rpm = float(self.declare_parameter("velocity_unit_rpm", 0.229).value)
         self.max_rpm = float(self.declare_parameter("max_rpm", 120.0).value)
@@ -54,11 +59,25 @@ class OpenRBDriveBot(Node):
             self.declare_parameter("max_raw_velocity_fallback", 1023).value
         )
 
+        # Present Velocity (4 bytes), directly followed by Present Position (4 bytes)
+        self.addr_present_velocity = int(self.declare_parameter("addr_present_velocity", 128).value)
+        self.ticks_per_rev = int(self.declare_parameter("ticks_per_rev", 4096).value)
+        self.odom_rate_hz = float(self.declare_parameter("odom_rate_hz", 20.0).value)
+        self.odom_frame = self.declare_parameter("odom_frame", "odom").value
+        self.base_frame = self.declare_parameter("base_frame", "base_footprint").value
+        self.publish_odom_tf = bool(self.declare_parameter("publish_odom_tf", True).value)
+        # Joint names as in urdf/akiro.urdf
+        self.left_joint_name = self.declare_parameter("left_joint_name", "left_wheel_joint").value
+        self.right_joint_name = self.declare_parameter(
+            "right_joint_name", "right_wheel_joint"
+        ).value
+
         self.port_handler = PortHandler(self.port_name)
         self.packet_handler = PacketHandler(self.protocol_version)
         self.velocity_limit_raw_by_id = {}
         self.last_write_error_log_time = 0.0
         self.last_velocity_clamp_log_time = 0.0
+        self.last_read_error_log_time = 0.0
 
         self._open_port()
         self._configure_motor(self.left_motor_id)
@@ -71,6 +90,12 @@ class OpenRBDriveBot(Node):
         self.last_cmd_time = time.monotonic()
         self.timeout_triggered = False
         self.timeout_timer = self.create_timer(0.05, self._watchdog_timeout)
+
+        self.odometry = WheelOdometry(self.wheel_radius_m, self.wheel_base_m, self.ticks_per_rev)
+        self.joint_state_pub = self.create_publisher(JointState, "/joint_states", 10)
+        self.odom_pub = self.create_publisher(Odometry, "/odom", 10)
+        self.tf_broadcaster = TransformBroadcaster(self)
+        self.odom_timer = self.create_timer(1.0 / self.odom_rate_hz, self._publish_wheel_state)
 
         self.get_logger().info(
             "OpenRB-150 connected at "
@@ -141,6 +166,68 @@ class OpenRBDriveBot(Node):
         )
         self._check_comm_result(comm_result, dxl_error, f"{context} (ID={motor_id}, addr={address})")
         return int(value)
+
+    def _read_wheel(self, motor_id: int, invert: bool):
+        """Return position in ticks and velocity in rad/s, positive = forward."""
+        data, comm_result, dxl_error = self.packet_handler.readTxRx(
+            self.port_handler, motor_id, self.addr_present_velocity, 8
+        )
+        self._check_comm_result(comm_result, dxl_error, f"Read wheel state (ID={motor_id})")
+        velocity_raw = int.from_bytes(bytes(data[0:4]), "little", signed=True)
+        ticks = int.from_bytes(bytes(data[4:8]), "little", signed=True)
+        velocity = velocity_raw * self.velocity_unit_rpm * 2.0 * math.pi / 60.0
+        if invert:
+            return to_signed_32(-ticks), -velocity
+        return ticks, velocity
+
+    def _publish_wheel_state(self):
+        try:
+            left_ticks, left_velocity = self._read_wheel(self.left_motor_id, self.invert_left)
+            right_ticks, right_velocity = self._read_wheel(self.right_motor_id, self.invert_right)
+        except Exception as exc:
+            # Nothing is lost: the next successful read contains the missed motion
+            now = time.monotonic()
+            if now - self.last_read_error_log_time > 1.0:
+                self.get_logger().error(f"DXL read error at wheel state: {exc}")
+                self.last_read_error_log_time = now
+            return
+
+        self.odometry.update(left_ticks, right_ticks)
+        stamp = self.get_clock().now().to_msg()
+
+        joint_state = JointState()
+        joint_state.header.stamp = stamp
+        joint_state.name = [self.left_joint_name, self.right_joint_name]
+        joint_state.position = [self.odometry.left_angle, self.odometry.right_angle]
+        joint_state.velocity = [left_velocity, right_velocity]
+        self.joint_state_pub.publish(joint_state)
+
+        linear, angular = self.odometry.body_motion(left_velocity, right_velocity)
+        qz = math.sin(self.odometry.theta / 2.0)
+        qw = math.cos(self.odometry.theta / 2.0)
+
+        odom = Odometry()
+        odom.header.stamp = stamp
+        odom.header.frame_id = self.odom_frame
+        odom.child_frame_id = self.base_frame
+        odom.pose.pose.position.x = self.odometry.x
+        odom.pose.pose.position.y = self.odometry.y
+        odom.pose.pose.orientation.z = qz
+        odom.pose.pose.orientation.w = qw
+        odom.twist.twist.linear.x = linear
+        odom.twist.twist.angular.z = angular
+        self.odom_pub.publish(odom)
+
+        if self.publish_odom_tf:
+            transform = TransformStamped()
+            transform.header.stamp = stamp
+            transform.header.frame_id = self.odom_frame
+            transform.child_frame_id = self.base_frame
+            transform.transform.translation.x = self.odometry.x
+            transform.transform.translation.y = self.odometry.y
+            transform.transform.rotation.z = qz
+            transform.transform.rotation.w = qw
+            self.tf_broadcaster.sendTransform(transform)
 
     def _twist_to_rpm(self, linear_x: float, angular_z: float):
         angular_component = angular_z * self.angular_gain

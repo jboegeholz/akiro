@@ -1,39 +1,267 @@
-<?xml version="1.0" ?>
-<robot name="my_robot">
-    <material name="green">
-        <color rgba="0 0.5 0 1"/>
-    </material>
-    <material name="blue">
-        <color rgba="0 0 0.5 1"/>
-    </material>
-    <material name="military_green">
-        <color rgba="0.2 0.3 0.1 1.0"/>
-    </material>
-    <material name="dark_metal">
-        <color rgba="0.1 0.1 0.1 1.0"/>
-    </material>
+<?xml version="1.0"?>
+<!--
+  AKIRO, built from the printed parts in 3d_models/ (meshes/ links to 3d_models/stl).
 
-    <link name="base_link">
-        <visual>
-            <geometry>
-                <box size="0.6 0.4 0.2"/>
-            </geometry>
-            <origin xyz="0 0 0.1" rpy="0 0 0"/>
-            <material name="military_green"/>
-        </visual>
-    </link>
-    <link name="second_link">
-        <visual>
-            <geometry>
-                <cylinder radius="0.1" length="0.2"/>
-            </geometry>
-            <origin xyz="0 0 0.1" rpy="0 0 0"/>
-            <material name="dark_metal"/>
-        </visual>
-    </link>
-    <joint name="base_second_link" type="fixed">
-        <parent link="base_link" />
-        <child link="second_link" />
-        <origin xyz="0 0 0.2" rpy="0 0 0"/>
-    </joint>
+  ROS frames: x forward, y left, z up. The baseplates are modelled with +Y forward,
+  hence yaw = -90 deg on their meshes. Dimensions: robot_baseplate_common.scad, wheel.scad.
+    wheel radius 0.0435, track 0.197 (plate edge 0.080 + spacer 0.0025 + half wheel 0.016 per side)
+    base_link: middle of the wheel axis, 0.0435 above the ground
+
+  ESTIMATE: standoff length 0.075 between the levels (from img/akiro.jpg, not in the CAD).
+  To change it to L: level2_joint z = L - 0.022, level3_joint z = L + 0.008, and
+  length = L, z = -L/2 on the standoff cylinders.
+
+  No <inertial> elements yet: fine for TF/RViz, but Gazebo needs masses.
+-->
+<robot name="akiro">
+  <material name="plate_blue"><color rgba="0.1 0.2 0.75 1"/></material>
+  <material name="pla_grey"><color rgba="0.75 0.72 0.78 1"/></material>
+  <material name="tpu_black"><color rgba="0.08 0.08 0.08 1"/></material>
+  <material name="rim_orange"><color rgba="1 0.5 0 1"/></material>
+  <material name="aluminium"><color rgba="0.8 0.8 0.82 1"/></material>
+  <material name="pcb_green"><color rgba="0 0.45 0.2 1"/></material>
+
+  <!-- Projection of base_link onto the ground -->
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.0435" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Level 1 with motor mounting plates and battery tray -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0.025 0 -0.030" rpy="0 0 -1.570796"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/robot_baseplate_level1.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="plate_blue"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.06275 -0.022" rpy="0 0 3.141593"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/dynamixel_mounting_plate.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.06275 -0.022" rpy="0 0 0"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/dynamixel_mounting_plate.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 -0.022" rpy="0 0 -1.570796"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/battery_holder.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0.025 0 -0.026" rpy="0 0 0"/>
+      <geometry><box size="0.18 0.16 0.008"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Drive wheels: link origin in the middle of the wheel, web side towards the servo -->
+  <link name="left_wheel_link">
+    <visual>
+      <origin xyz="0 -0.016 0" rpy="-1.570796 0 0"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/wheel_rim.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="rim_orange"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.016 0" rpy="-1.570796 0 0"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/wheel_tire.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="tpu_black"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.0185 0" rpy="-1.570796 0 0"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/wheel_spacer.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry><cylinder radius="0.0435" length="0.032"/></geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0 0.0985 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <link name="right_wheel_link">
+    <visual>
+      <origin xyz="0 0.016 0" rpy="1.570796 0 0"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/wheel_rim.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="rim_orange"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.016 0" rpy="1.570796 0 0"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/wheel_tire.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="tpu_black"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.0185 0" rpy="1.570796 0 0"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/wheel_spacer.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry><cylinder radius="0.0435" length="0.032"/></geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0 -0.0985 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Ball caster, Pololu #952, 1/2 inch ball -->
+  <link name="caster_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.00635"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.00635"/></geometry>
+    </collision>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+    <origin xyz="0.100 0 -0.03715" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Level 2: Raspberry Pi and camera holder; origin = middle of the underside -->
+  <link name="level2_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 -1.570796"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/robot_baseplate_level2.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="plate_blue"/>
+    </visual>
+    <visual>
+      <origin xyz="0.090 0 0.008" rpy="0 0 -1.570796"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/pi_ai_camera_holder.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="plate_blue"/>
+    </visual>
+    <visual>
+      <origin xyz="0.07707 0.06707 -0.0375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <visual>
+      <origin xyz="0.07707 -0.06707 -0.0375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.07707 0.06707 -0.0375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.07707 -0.06707 -0.0375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.004" rpy="0 0 0"/>
+      <geometry><box size="0.18 0.16 0.008"/></geometry>
+    </collision>
+  </link>
+  <joint name="level2_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="level2_link"/>
+    <origin xyz="0.025 0 0.053" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Pi AI Camera; origin = front of the lens -->
+  <link name="camera_link">
+    <visual>
+      <origin xyz="-0.0055 0 -0.0025" rpy="0 0 0"/>
+      <geometry><box size="0.011 0.025 0.024"/></geometry>
+      <material name="pcb_green"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.0055 0 -0.0025" rpy="0 0 0"/>
+      <geometry><box size="0.011 0.025 0.024"/></geometry>
+    </collision>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="level2_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.105 0 0.0345" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.570796 0 -1.570796"/>
+  </joint>
+
+  <!-- Level 3 with lidar hood; origin = middle of the underside -->
+  <link name="level3_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 -1.570796"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/robot_baseplate_level3.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="plate_blue"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.008" rpy="0 0 3.141593"/>
+      <geometry><mesh filename="package://ball_tracker/meshes/lidar_hood.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <visual>
+      <origin xyz="0.06207 0.06707 -0.0375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <visual>
+      <origin xyz="0.06207 -0.06707 -0.0375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.06207 0.06707 -0.0375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.06207 -0.06707 -0.0375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.004" rpy="0 0 0"/>
+      <geometry><box size="0.18 0.16 0.008"/></geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.0132 0 0.02775" rpy="0 0 0"/>
+      <geometry><box size="0.107 0.081 0.0395"/></geometry>
+    </collision>
+  </link>
+  <joint name="level3_joint" type="fixed">
+    <parent link="level2_link"/>
+    <child link="level3_link"/>
+    <origin xyz="0 0 0.083" rpy="0 0 0"/>
+  </joint>
+
+  <!-- RPLIDAR A1M8; origin = rotation axis at scan height, +x towards the motor (rear) -->
+  <link name="laser_frame">
+    <visual>
+      <origin xyz="0 0 -0.00075" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.035" length="0.0195"/></geometry>
+      <material name="tpu_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.00075" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.035" length="0.0195"/></geometry>
+    </collision>
+  </link>
+  <joint name="laser_joint" type="fixed">
+    <parent link="level3_link"/>
+    <child link="laser_frame"/>
+    <origin xyz="0 0 0.054" rpy="0 0 3.141593"/>
+  </joint>
 </robot>
