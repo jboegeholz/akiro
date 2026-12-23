@@ -1,6 +1,6 @@
 // Drive wheel Ø81 mm: PLA rim + TPU tyre with a chunky off-road tread.
 // The rim is screwed directly onto the Dynamixel horn (4x M2 on Ø16, as in
-// dynamixel_lego_adapter.scad).
+// dynamixel_axle_adapter.scad).
 //
 // Export the two parts separately:
 //   part = "rim"   -> PLA
