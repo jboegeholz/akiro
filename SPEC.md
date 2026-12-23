@@ -1,6 +1,6 @@
 # AKIRO – Spezifikation
 
-> Stand: 2026-12-14 · Beschreibt den Ist-Zustand des Repositories und offene Punkte.
+> Stand: 2026-12-23 · Beschreibt den Ist-Zustand des Repositories und offene Punkte.
 
 ## 1. Ziel
 
@@ -16,23 +16,27 @@ Burger. Der Roboter soll
 
 | Komponente      | Beschreibung                                                                                         |
 |-----------------|------------------------------------------------------------------------------------------------------|
-| Rechner         | Raspberry Pi (Ubuntu 22.04 / ROS 2 Humble)                                                           |
+| Rechner         | Raspberry Pi 5, Ebene 2 (Ubuntu 22.04 / ROS 2 Humble)                                                |
 | Motorcontroller | ROBOTIS OpenRB-150, per USB (`/dev/ttyACM0`, 57600 Baud)                                             |
 | Antrieb         | 2 × Dynamixel-Servo (Protokoll 2.0), ID 1 = links, ID 2 = rechts, Velocity-Mode, Differentialantrieb |
 | Kamera          | USB-Webcam (`/dev/video0`, 640×480, YUYV) über `v4l2_camera`                                         |
 | Tiefenkamera    | Microsoft Kinect über `kinect_ros2`                                                                  |
 | Eingabe         | Gamepad (Logitech oder Xbox) über `joy`                                                              |
 | Shutdown-Taster | GPIO 17 (BCM, Pull-up, aktiv low)                                                                    |
-| Mechanik        | 3D-Druckteile in `3d_models/` (Grundplatte, Spacer, Dynamixel-Halterung, Item-40×40-Standfuß)        |
+| Lidar           | RPLIDAR A1M8 auf Ebene 3; im URDF enthalten, noch nicht im Launch                                    |
+| Pi-Kamera       | Raspberry Pi AI Camera (IMX500), Halter auf Ebene 2; im URDF enthalten, noch nicht im Launch         |
+| Stromversorgung | LiPo 2200 mAh, DC-DC-Wandler HW-851 (Ebene 1)                                                        |
+| Mechanik        | 3D-Druckteile in `3d_models/` (OpenSCAD + STL): drei Grundplatten, Räder, Halter, Lidar-Haube        |
 
-Geometrie-Defaults (parametrierbar): Radradius 0,05 m, Spurweite 0,2 m, max. 120 RPM.
+Geometrie-Defaults (parametrierbar): Radradius 0,0435 m, Spurweite 0,197 m, max. 120 RPM. Das URDF verwendet dieselben
+Maße.
 
 ## 3. Repository-Struktur
 
 ```
 akiro/
 ├── src/                      ROS-2-Workspace (colcon)
-│   ├── ball_tracker/         Hauptpaket (Python): Antrieb, Teleop, Ballverfolgung
+│   ├── ball_tracker/         Hauptpaket (Python): Antrieb, Odometrie, Teleop, Ballverfolgung, URDF
 │   ├── image_pipeline_bringup/  Launch der Kinect-Punktwolken-Pipeline
 │   ├── voxel_filter/         C++/PCL: Voxel-Downsampling
 │   ├── plane_segmentation/   C++/PCL: Bodenebene vs. Objekte
@@ -42,9 +46,8 @@ akiro/
 │   ├── my_first_package/     Lern-/Beispielpaket
 │   ├── image_pipeline/       Submodul (ros-perception, humble)
 │   └── kinect_ros2/          Submodul (Fork, galactic-Branch)
-├── arduino/                  ältere Firmware-Sketches (Legacy)
 ├── test_opencv/              OpenCV-Experimente, HSV-Range-Detector, Tests
-├── 3d_models/                Druckteile (.3mf)
+├── 3d_models/                Druckteile (OpenSCAD-Quellen, STL in stl/), Lizenz CC BY-NC-SA 4.0
 ├── apt-requirements.txt, pip-requirements.txt
 ├── ros2-packages.lock        eingefrorene ROS-Paketversionen
 └── install_ros2_packages.yml Ansible-Playbook zur Installation aus dem Lock
@@ -61,6 +64,16 @@ follow_ball ──────────────────────�
 ```
 
 Das Gamepad hat immer Vorrang vor autonomen Fahrbefehlen.
+
+Rückmeldung und TF:
+
+```
+Dynamixel ──► openrb_drive_bot ──► /odom, TF odom → base_footprint
+                               └─► /joint_states ──► robot_state_publisher (urdf/akiro.urdf) ──► TF der Roboter-Links
+```
+
+TF-Baum: `odom` → `base_footprint` → `base_link` → Räder, Caster, `level2_link` (→ `camera_link` →
+`camera_optical_frame`) und `level2_link` → `level3_link` → `laser_frame`. Die Kinect ist nicht angebunden (siehe §8).
 
 ### 4.2 Ballverfolgung (in Arbeit)
 
@@ -91,6 +104,8 @@ Zusätzlich: statische TF `kinect_depth` → `kinect_depth_fixed` (RPY π, −π
 **Aufgabe:** Wandelt Twist-Kommandos in Radgeschwindigkeiten und steuert die Dynamixel direkt über `dynamixel_sdk`.
 
 - **Subscribe:** `cmd_vel_topic` (Default `/cmd_vel_out`), `geometry_msgs/Twist`
+- **Publish:** `/odom` (`nav_msgs/Odometry`), `/joint_states` (`sensor_msgs/JointState`), TF `odom` → `base_footprint`
+  (abschaltbar über `publish_odom_tf`)
 - **Kinematik:**
   `v_l = v − ω·k·b/2`, `v_r = v + ω·k·b/2` (k = `angular_gain`, b = `wheel_base_m`)
   `rpm = v / (2π·r) · 60`
@@ -98,13 +113,17 @@ Zusätzlich: statische TF `kinect_depth` → `kinect_depth_fixed` (RPY π, −π
   gelesene Velocity Limit (Fallback 1023).
 - **Initialisierung:** Ping je Motor → Torque aus → Velocity-Mode → Torque an → Velocity Limit lesen. Fehler führen zum
   Abbruch.
+- **Odometrie:** Liest mit `odom_rate_hz` (20 Hz) Position und Geschwindigkeit beider Servos; `WheelOdometry`
+  (`wheel_odometry.py`, ohne ROS-Abhängigkeit) integriert daraus die Pose. Encoder-Überläufe werden abgefangen, nach
+  Lesefehlern wird die verpasste Bewegung beim nächsten Lesen nachgeholt.
 - **Watchdog:** 20 Hz Timer; kommt länger als `cmd_timeout_sec` (0,5 s) kein Befehl, werden die Motoren einmalig
   gestoppt.
 - **Shutdown:** Motoren stoppen (`stop_on_shutdown`), optional Torque aus, Port schließen.
 - **Parameter:** `port`, `baud_rate`, `protocol_version`, `left_motor_id`, `right_motor_id`, `wheel_radius_m`,
   `wheel_base_m`, `angular_gain`, `velocity_unit_rpm`, `max_rpm`, `invert_left` (false), `invert_right` (true),
   `cmd_vel_topic`, `cmd_timeout_sec`, `stop_on_shutdown`, `disable_torque_on_shutdown`, Control-Table-Adressen
-  (`addr_*`).
+  (`addr_*`), `ticks_per_rev` (4096), `odom_rate_hz`, `odom_frame`, `base_frame`, `publish_odom_tf`,
+  `left_joint_name`, `right_joint_name`.
 
 ### 5.2 `process_image` (ball_tracker, Python)
 
@@ -150,7 +169,7 @@ Standalone-Skript (kein ROS-Node): fährt den Pi bei gedrücktem Taster an GPIO 
 
 | Datei                                                    | Inhalt                                                                                                 |
 |----------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
-| `ball_tracker/launch/start_robot.launch.py`              | Hauptstart. Aktiv: `openrb_drive_bot` + Teleop. Auskommentiert: Kamera, `process_image`, `follow_ball` |
+| `ball_tracker/launch/start_robot.launch.py`              | Hauptstart. Aktiv: `robot_state_publisher`, `openrb_drive_bot`, Teleop. Auskommentiert: Kamera, `process_image`, `follow_ball` |
 | `ball_tracker/launch/teleop_twist_joy.launch.py`         | joy + teleop + twist_mux                                                                               |
 | `ball_tracker/launch/test_blob_detection.launch.py`      | Test der Blob-Erkennung                                                                                |
 | `image_pipeline_bringup/launch/image_pipeline_launch.py` | Kinect → Punktwolke → Voxel → Ebene → Cluster                                                          |
@@ -179,16 +198,17 @@ Voraussetzungen: User in Gruppe `dialout` (serieller Port), Kamera unter `/dev/v
 | 4  | `process_image.py`              | `cv2.imshow` blockiert headless-Betrieb auf dem Pi                               | Debug-Bild als Topic publizieren oder per Parameter abschaltbar |
 | 5  | `process_image.py` / `setup.py` | `from blob_detector import …` nur über Workaround in `data_files`                | Relativer Import `from .blob_detector import …`                 |
 | 6  | `shutdown_button.py`            | Kein ROS-Node, kein Entry Point                                                  | In Node überführen                                              |
-| 7  | `setup.py`                      | Platzhalter für Beschreibung, Lizenz, Maintainer-Mail                            | Ausfüllen                                                       |
-| 8  | `.gitignore`                    | `__pycache__/` nicht ignoriert                                                   | Eintrag ergänzen                                                |
+| 7  | `setup.py`, `package.xml`       | Platzhalter für Beschreibung, Lizenz, Maintainer-Mail                            | Ausfüllen                                                       |
+| 8  | `.gitignore`                    | `__pycache__/` nur in zwei Ordnern ignoriert                                     | Allgemeinen Eintrag `__pycache__/` ergänzen                     |
 | 9  | `blob_detector.py`              | TODO „normalize keypoints“ (erfolgt bereits in `process_image`)                  | TODO entfernen                                                  |
-| 10 | URDF                            | `urdf/akiro.urdf` vorhanden, aber nicht im Launch (kein `robot_state_publisher`) | TF-Baum Roboter ↔ Kinect ergänzen                               |
-| 11 | `arduino/drive_bot`             | Legacy, durch `openrb_drive_bot` ersetzt                                         | Als Legacy kennzeichnen oder entfernen                          |
+| 10 | TF / URDF                       | Kinect-Frames (`kinect_depth`) nicht mit dem Roboter-TF-Baum verbunden           | Kinect als Link ins URDF aufnehmen                              |
+| 11 | Lidar                           | RPLIDAR im CAD und URDF, aber kein Treiber im Launch                             | Treiber-Node mit Frame `laser_frame` ergänzen                   |
+| 12 | URDF                            | Abstand der Ebenen (0,075 m) geschätzt, keine Massen (`<inertial>`)              | Nachmessen; Massen für Gazebo ergänzen                          |
 
 ## 9. Mögliche nächste Schritte
 
 1. Ballverfolgung lauffähig machen (Punkte 1, 2, 4, 5).
-2. TF-Baum mit URDF und `robot_state_publisher` aufbauen und Punktwolken in das Roboter-Frame transformieren.
+2. Kinect in den TF-Baum aufnehmen (Punkt 10) und Punktwolken in das Roboter-Frame transformieren.
 3. Cluster-Ergebnisse als Objektliste bzw. Marker für RViz publizieren.
-4. Odometrie aus den Dynamixel-Positionen berechnen (`/odom`, TF `odom` → `base_link`).
+4. Lidar in Betrieb nehmen (Punkt 11).
 5. Unit-Tests für die Kinematik von `openrb_drive_bot` (`_twist_to_rpm`, Clamping).
