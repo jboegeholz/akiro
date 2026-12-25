@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from ball_tracker.wheel_odometry import WheelOdometry, to_signed_32
+from akiro_teleop.wheel_odometry import WheelOdometry, to_signed_32
 
 RADIUS = 0.0435
 BASE = 0.197

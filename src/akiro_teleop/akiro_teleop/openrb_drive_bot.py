@@ -8,7 +8,7 @@ from rclpy.node import Node
 from sensor_msgs.msg import JointState
 from tf2_ros import TransformBroadcaster
 
-from ball_tracker.wheel_odometry import WheelOdometry, to_signed_32
+from akiro_teleop.wheel_odometry import WheelOdometry, to_signed_32
 
 try:
     from dynamixel_sdk import COMM_SUCCESS, PacketHandler, PortHandler

@@ -3,7 +3,7 @@
 <package format="3">
   <name>akiro_description</name>
   <version>0.0.0</version>
-  <description>URDF, meshes and configuration files of the AKIRO robot</description>
+  <description>URDF and meshes of the AKIRO robot</description>
   <maintainer email="jboegeholz@todo.todo">jboegeholz</maintainer>
   <license>TODO: License declaration</license>
 

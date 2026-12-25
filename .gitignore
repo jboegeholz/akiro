@@ -3,5 +3,6 @@ venv310
 build
 install
 log
+src/akiro_teleop/**/__pycache__/
 src/ball_tracker/launch/__pycache__
 src/ball_tracker/ball_tracker/__pycache__/

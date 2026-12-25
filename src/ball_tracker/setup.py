@@ -14,9 +14,8 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         ('lib/' + package_name, [package_name + '/blob_detector.py']), # to avoid importing module via package name# to avoid importing module via package name
-        ('lib/' + package_name, [package_name + '/openrb_drive_bot.py']), # to avoid importing module via package name
     ],
-    install_requires=['setuptools', 'dynamixel-sdk'],
+    install_requires=['setuptools'],
     zip_safe=True,
     maintainer='jboegeholz',
     maintainer_email='jboegeholz@todo.todo',
@@ -25,8 +24,7 @@ setup(
     entry_points={
         'console_scripts': [
             'process_image = ball_tracker.process_image:main',
-            'follow_ball = ball_tracker.follow_ball:main',
-            'openrb_drive_bot = ball_tracker.openrb_drive_bot:main'
+            'follow_ball = ball_tracker.follow_ball:main'
         ],
     },
 )

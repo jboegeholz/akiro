@@ -7,7 +7,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 import os
 
 def generate_launch_description():
-    bringup_dir = get_package_share_directory('ball_tracker')
+    bringup_dir = get_package_share_directory('akiro_teleop')
     description_dir = get_package_share_directory('akiro_description')
 
     twist_joy_launch_path = os.path.join(bringup_dir, 'launch', 'teleop_twist_joy.launch.py')
@@ -45,7 +45,7 @@ def generate_launch_description():
             }]
         )
     drive_bot_node = Node(
-            package='ball_tracker',
+            package='akiro_teleop',
             executable='openrb_drive_bot',
          )
 

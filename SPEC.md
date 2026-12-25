@@ -34,8 +34,9 @@ Maße.
 ```
 akiro/
 ├── src/                      ROS-2-Workspace (colcon)
-│   ├── akiro_description/    URDF, Meshes (Symlink auf 3d_models/stl) und Konfiguration (Teleop, twist_mux)
-│   ├── ball_tracker/         Hauptpaket (Python): Antrieb, Odometrie, Teleop, Ballverfolgung
+│   ├── akiro_description/    URDF und Meshes (Symlink auf 3d_models/stl)
+│   ├── akiro_teleop/         Fahren mit dem Gamepad (Python): Antrieb, Odometrie, Teleop, Configs, Hauptstart
+│   ├── ball_tracker/         Ballverfolgung (Python)
 │   ├── system_monitor/       C++: CPU-/RAM-Monitoring
 │   ├── akiro_interfaces/     eigene Messages (CpuLoad)
 │   └── my_first_package/     Lern-/Beispielpaket
@@ -80,7 +81,7 @@ v4l2_camera_node ──► /image_raw ──► process_image ──► /ball_ke
 
 ## 5. Nodes im Detail
 
-### 5.1 `openrb_drive_bot` (ball_tracker, Python)
+### 5.1 `openrb_drive_bot` (akiro_teleop, Python)
 
 **Aufgabe:** Wandelt Twist-Kommandos in Radgeschwindigkeiten und steuert die Dynamixel direkt über `dynamixel_sdk`.
 
@@ -124,10 +125,10 @@ v4l2_camera_node ──► /image_raw ──► process_image ──► /ball_ke
   twist_mux.
 - **Ist-Zustand:** Regelung nicht implementiert (siehe §8).
 
-### 5.4 Teleop (`teleop_twist_joy.launch.py`)
+### 5.4 Teleop (akiro_teleop, `teleop_twist_joy.launch.py`)
 
-Startet `joy_node`, `teleop_twist_joy` (Remap `/cmd_vel` → `/cmd_vel_prio`, Config `twist_joy_logitech.yaml` bzw.
-`twist_joy_xbox.yaml`) und `twist_mux` (`config/twist_mux.yaml`), Configs aus `akiro_description`.
+Startet `joy_node`, `teleop_twist_joy` (Remap `/cmd_vel` → `/cmd_vel_prio`, Config
+`config/twist_joy_logitech.yaml`) und `twist_mux` (`config/twist_mux.yaml`).
 
 ### 5.5 `system_monitor_node` (C++)
 
@@ -142,8 +143,8 @@ Standalone-Skript (kein ROS-Node): fährt den Pi bei gedrücktem Taster an GPIO 
 
 | Datei                                                    | Inhalt                                                                                                 |
 |----------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
-| `ball_tracker/launch/start_robot.launch.py`              | Hauptstart. Aktiv: `robot_state_publisher`, `openrb_drive_bot`, Teleop. Auskommentiert: Kamera, `process_image`, `follow_ball` |
-| `ball_tracker/launch/teleop_twist_joy.launch.py`         | joy + teleop + twist_mux                                                                               |
+| `akiro_teleop/launch/start_robot.launch.py`              | Hauptstart. Aktiv: `robot_state_publisher`, `openrb_drive_bot`, Teleop. Auskommentiert: Kamera, `process_image`, `follow_ball` |
+| `akiro_teleop/launch/teleop_twist_joy.launch.py`         | joy + teleop + twist_mux                                                                               |
 | `ball_tracker/launch/test_blob_detection.launch.py`      | Test der Blob-Erkennung                                                                                |
 
 ## 7. Build & Betrieb
@@ -153,7 +154,7 @@ Standalone-Skript (kein ROS-Node): fährt den Pi bei gedrücktem Taster an GPIO 
 #   alternativ: ansible-playbook install_ros2_packages.yml
 colcon build
 source install/setup.bash
-ros2 launch ball_tracker start_robot.launch.py
+ros2 launch akiro_teleop start_robot.launch.py
 ```
 
 Voraussetzungen: User in Gruppe `dialout` (serieller Port), Kamera unter `/dev/video0`.
