@@ -1,7 +1,7 @@
 import cv2
 import pytest
 
-from src.ball_tracker.ball_tracker.blob_detector import BlobDetector
+from src.ball_follower.ball_follower.blob_detector import BlobDetector
 
 
 def test_blob_detector():

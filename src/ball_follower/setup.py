@@ -2,7 +2,7 @@ from setuptools import find_packages, setup
 import os
 from glob import glob
 
-package_name = 'ball_tracker'
+package_name = 'ball_follower'
 
 setup(
     name=package_name,
@@ -23,8 +23,8 @@ setup(
     license='TODO: License declaration',
     entry_points={
         'console_scripts': [
-            'process_image = ball_tracker.process_image:main',
-            'follow_ball = ball_tracker.follow_ball:main'
+            'process_image = ball_follower.process_image:main',
+            'follow_ball = ball_follower.follow_ball:main'
         ],
     },
 )

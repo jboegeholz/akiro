@@ -25,11 +25,11 @@ def generate_launch_description():
             parameters=[{'robot_description': ParameterValue(robot_description, value_type=str)}]
          )
     process_image_node = Node(
-            package='ball_tracker',
+            package='ball_follower',
             executable='process_image'
          )
     follow_ball_node = Node(
-            package='ball_tracker',
+            package='ball_follower',
             executable='follow_ball'
          )
     camera_node = Node(

@@ -18,7 +18,7 @@ def generate_launch_description():
     )
 
     process_image_node = Node(
-        package='ball_tracker',
+        package='ball_follower',
         executable='process_image'
     )
 

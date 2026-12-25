@@ -20,7 +20,6 @@ Burger. Der Roboter soll
 | Antrieb         | 2 × Dynamixel-Servo (Protokoll 2.0), ID 1 = links, ID 2 = rechts, Velocity-Mode, Differentialantrieb |
 | Kamera          | USB-Webcam (`/dev/video0`, 640×480, YUYV) über `v4l2_camera`                                         |
 | Eingabe         | Gamepad (Logitech oder Xbox) über `joy`                                                              |
-| Shutdown-Taster | GPIO 17 (BCM, Pull-up, aktiv low)                                                                    |
 | Lidar           | RPLIDAR A1M8 auf Ebene 3; im URDF enthalten, noch nicht im Launch                                    |
 | Pi-Kamera       | Raspberry Pi AI Camera (IMX500), Halter auf Ebene 2; im URDF enthalten, noch nicht im Launch         |
 | Stromversorgung | LiPo 2200 mAh, DC-DC-Wandler HW-851 (Ebene 1)                                                        |
@@ -36,7 +35,7 @@ akiro/
 ├── src/                      ROS-2-Workspace (colcon)
 │   ├── akiro_description/    URDF und Meshes (Symlink auf 3d_models/stl)
 │   ├── akiro_teleop/         Fahren mit dem Gamepad (Python): Antrieb, Odometrie, Teleop, Configs
-│   ├── ball_tracker/         Ballverfolgung (Python), Hauptstart
+│   ├── ball_follower/        Ballverfolgung (Python), Hauptstart
 │   ├── system_monitor/       C++: CPU-/RAM-Monitoring
 │   ├── akiro_interfaces/     eigene Messages (CpuLoad)
 │   └── my_first_package/     Lern-/Beispielpaket
@@ -107,7 +106,7 @@ v4l2_camera_node ──► /image_raw ──► process_image ──► /ball_ke
   (`addr_*`), `ticks_per_rev` (4096), `odom_rate_hz`, `odom_frame`, `base_frame`, `publish_odom_tf`,
   `left_joint_name`, `right_joint_name`.
 
-### 5.2 `process_image` (ball_tracker, Python)
+### 5.2 `process_image` (ball_follower, Python)
 
 - **Subscribe:** `/image_raw` (`sensor_msgs/Image`)
 - **Publish:** `/ball_keypoint` (`geometry_msgs/Point`): `x`, `y` normiert auf 0–1, `z` = Blob-Größe in Pixeln
@@ -116,7 +115,7 @@ v4l2_camera_node ──► /image_raw ──► process_image ──► /ball_ke
   veröffentlicht.
 - Zeigt ein Debug-Fenster (`cv2.imshow`).
 
-### 5.3 `follow_ball` (ball_tracker, Python)
+### 5.3 `follow_ball` (ball_follower, Python)
 
 - **Subscribe:** `/ball_keypoint`
 - **Publish:** `/cmd_vel` (`Twist`)
@@ -135,18 +134,14 @@ Startet `joy_node`, `teleop_twist_joy` (Remap `/cmd_vel` → `/cmd_vel_prio`, Co
 Veröffentlicht `CpuLoad`: Gesamt- und Pro-Kern-CPU-Last, Kernanzahl, Load Average (1/5/15 min), CPU-Frequenz, RAM
 gesamt/belegt/prozentual, Header.
 
-### 5.6 `shutdown_button.py`
-
-Standalone-Skript (kein ROS-Node): fährt den Pi bei gedrücktem Taster an GPIO 17 per `sudo shutdown now` herunter.
-
 ## 6. Launch-Files
 
 | Datei                                                    | Inhalt                                                                                                 |
 |----------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
 | `akiro_teleop/launch/drive_robot.launch.py`              | Minimalstart zum Fahren mit dem Gamepad: `openrb_drive_bot`, Teleop                                    |
-| `ball_tracker/launch/start_robot.launch.py`              | Hauptstart. Aktiv: `robot_state_publisher`, `openrb_drive_bot`, Teleop. Auskommentiert: Kamera, `process_image`, `follow_ball` |
+| `ball_follower/launch/start_robot.launch.py`             | Hauptstart. Aktiv: `robot_state_publisher`, `openrb_drive_bot`, Teleop. Auskommentiert: Kamera, `process_image`, `follow_ball` |
 | `akiro_teleop/launch/teleop_twist_joy.launch.py`         | joy + teleop + twist_mux                                                                               |
-| `ball_tracker/launch/test_blob_detection.launch.py`      | Test der Blob-Erkennung                                                                                |
+| `ball_follower/launch/test_blob_detection.launch.py`     | Test der Blob-Erkennung                                                                                |
 
 ## 7. Build & Betrieb
 
@@ -156,7 +151,7 @@ Standalone-Skript (kein ROS-Node): fährt den Pi bei gedrücktem Taster an GPIO 
 colcon build
 source install/setup.bash
 ros2 launch akiro_teleop drive_robot.launch.py   # nur Fahren mit dem Gamepad
-ros2 launch ball_tracker start_robot.launch.py   # Hauptstart
+ros2 launch ball_follower start_robot.launch.py   # Hauptstart
 ```
 
 Voraussetzungen: User in Gruppe `dialout` (serieller Port), Kamera unter `/dev/video0`.
@@ -170,15 +165,14 @@ Voraussetzungen: User in Gruppe `dialout` (serieller Port), Kamera unter `/dev/v
 | 3  | README                          | `ros2 run … start_robot.launch.py`                                               | Korrekt: `ros2 launch …`                                        |
 | 4  | `process_image.py`              | `cv2.imshow` blockiert headless-Betrieb auf dem Pi                               | Debug-Bild als Topic publizieren oder per Parameter abschaltbar |
 | 5  | `process_image.py` / `setup.py` | `from blob_detector import …` nur über Workaround in `data_files`                | Relativer Import `from .blob_detector import …`                 |
-| 6  | `shutdown_button.py`            | Kein ROS-Node, kein Entry Point                                                  | In Node überführen                                              |
-| 7  | `setup.py`, `package.xml`       | Platzhalter für Beschreibung, Lizenz, Maintainer-Mail                            | Ausfüllen                                                       |
-| 8  | `.gitignore`                    | `__pycache__/` nur in zwei Ordnern ignoriert                                     | Allgemeinen Eintrag `__pycache__/` ergänzen                     |
-| 9  | `blob_detector.py`              | TODO „normalize keypoints“ (erfolgt bereits in `process_image`)                  | TODO entfernen                                                  |
-| 10 | Lidar                           | RPLIDAR im CAD und URDF, aber kein Treiber im Launch                             | Treiber-Node mit Frame `laser_frame` ergänzen                   |
-| 11 | URDF                            | Keine Massen (`<inertial>`)                                                      | Massen für Gazebo ergänzen                                      |
+| 6  | `setup.py`, `package.xml`       | Platzhalter für Beschreibung, Lizenz, Maintainer-Mail                            | Ausfüllen                                                       |
+| 7  | `.gitignore`                    | `__pycache__/` nur in zwei Ordnern ignoriert                                     | Allgemeinen Eintrag `__pycache__/` ergänzen                     |
+| 8  | `blob_detector.py`              | TODO „normalize keypoints“ (erfolgt bereits in `process_image`)                  | TODO entfernen                                                  |
+| 9  | Lidar                           | RPLIDAR im CAD und URDF, aber kein Treiber im Launch                             | Treiber-Node mit Frame `laser_frame` ergänzen                   |
+| 10 | URDF                            | Keine Massen (`<inertial>`)                                                      | Massen für Gazebo ergänzen                                      |
 
 ## 9. Mögliche nächste Schritte
 
 1. Ballverfolgung lauffähig machen (Punkte 1, 2, 4, 5).
-2. Lidar in Betrieb nehmen (Punkt 10).
+2. Lidar in Betrieb nehmen (Punkt 9).
 3. Unit-Tests für die Kinematik von `openrb_drive_bot` (`_twist_to_rpm`, Clamping).

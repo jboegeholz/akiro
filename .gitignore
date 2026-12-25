@@ -4,5 +4,5 @@ build
 install
 log
 src/akiro_teleop/**/__pycache__/
-src/ball_tracker/launch/__pycache__
-src/ball_tracker/ball_tracker/__pycache__/
+src/ball_follower/launch/__pycache__
+src/ball_follower/ball_follower/__pycache__/
