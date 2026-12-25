@@ -7,10 +7,10 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 import os
 
 def generate_launch_description():
-    bringup_dir = get_package_share_directory('akiro_teleop')
+    teleop_dir = get_package_share_directory('akiro_teleop')
     description_dir = get_package_share_directory('akiro_description')
 
-    twist_joy_launch_path = os.path.join(bringup_dir, 'launch', 'teleop_twist_joy.launch.py')
+    twist_joy_launch_path = os.path.join(teleop_dir, 'launch', 'teleop_twist_joy.launch.py')
 
     twist_joy_launch_description = IncludeLaunchDescription(PythonLaunchDescriptionSource(twist_joy_launch_path))
 

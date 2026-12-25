@@ -35,8 +35,8 @@ Maße.
 akiro/
 ├── src/                      ROS-2-Workspace (colcon)
 │   ├── akiro_description/    URDF und Meshes (Symlink auf 3d_models/stl)
-│   ├── akiro_teleop/         Fahren mit dem Gamepad (Python): Antrieb, Odometrie, Teleop, Configs, Hauptstart
-│   ├── ball_tracker/         Ballverfolgung (Python)
+│   ├── akiro_teleop/         Fahren mit dem Gamepad (Python): Antrieb, Odometrie, Teleop, Configs
+│   ├── ball_tracker/         Ballverfolgung (Python), Hauptstart
 │   ├── system_monitor/       C++: CPU-/RAM-Monitoring
 │   ├── akiro_interfaces/     eigene Messages (CpuLoad)
 │   └── my_first_package/     Lern-/Beispielpaket
@@ -143,7 +143,8 @@ Standalone-Skript (kein ROS-Node): fährt den Pi bei gedrücktem Taster an GPIO 
 
 | Datei                                                    | Inhalt                                                                                                 |
 |----------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
-| `akiro_teleop/launch/start_robot.launch.py`              | Hauptstart. Aktiv: `robot_state_publisher`, `openrb_drive_bot`, Teleop. Auskommentiert: Kamera, `process_image`, `follow_ball` |
+| `akiro_teleop/launch/drive_robot.launch.py`              | Minimalstart zum Fahren mit dem Gamepad: `openrb_drive_bot`, Teleop                                    |
+| `ball_tracker/launch/start_robot.launch.py`              | Hauptstart. Aktiv: `robot_state_publisher`, `openrb_drive_bot`, Teleop. Auskommentiert: Kamera, `process_image`, `follow_ball` |
 | `akiro_teleop/launch/teleop_twist_joy.launch.py`         | joy + teleop + twist_mux                                                                               |
 | `ball_tracker/launch/test_blob_detection.launch.py`      | Test der Blob-Erkennung                                                                                |
 
@@ -154,7 +155,8 @@ Standalone-Skript (kein ROS-Node): fährt den Pi bei gedrücktem Taster an GPIO 
 #   alternativ: ansible-playbook install_ros2_packages.yml
 colcon build
 source install/setup.bash
-ros2 launch akiro_teleop start_robot.launch.py
+ros2 launch akiro_teleop drive_robot.launch.py   # nur Fahren mit dem Gamepad
+ros2 launch ball_tracker start_robot.launch.py   # Hauptstart
 ```
 
 Voraussetzungen: User in Gruppe `dialout` (serieller Port), Kamera unter `/dev/video0`.
