@@ -34,7 +34,8 @@ Maße.
 ```
 akiro/
 ├── src/                      ROS-2-Workspace (colcon)
-│   ├── ball_tracker/         Hauptpaket (Python): Antrieb, Odometrie, Teleop, Ballverfolgung, URDF
+│   ├── akiro_description/    URDF, Meshes (Symlink auf 3d_models/stl) und Konfiguration (Teleop, twist_mux)
+│   ├── ball_tracker/         Hauptpaket (Python): Antrieb, Odometrie, Teleop, Ballverfolgung
 │   ├── system_monitor/       C++: CPU-/RAM-Monitoring
 │   ├── akiro_interfaces/     eigene Messages (CpuLoad)
 │   └── my_first_package/     Lern-/Beispielpaket
@@ -61,7 +62,7 @@ Rückmeldung und TF:
 
 ```
 Dynamixel ──► openrb_drive_bot ──► /odom, TF odom → base_footprint
-                               └─► /joint_states ──► robot_state_publisher (urdf/akiro.urdf) ──► TF der Roboter-Links
+                               └─► /joint_states ──► robot_state_publisher (akiro_description/urdf/akiro.urdf) ──► TF der Roboter-Links
 ```
 
 TF-Baum: `odom` → `base_footprint` → `base_link` → Räder, Caster, `level2_link` (→ `camera_link` →
@@ -126,7 +127,7 @@ v4l2_camera_node ──► /image_raw ──► process_image ──► /ball_ke
 ### 5.4 Teleop (`teleop_twist_joy.launch.py`)
 
 Startet `joy_node`, `teleop_twist_joy` (Remap `/cmd_vel` → `/cmd_vel_prio`, Config `twist_joy_logitech.yaml` bzw.
-`twist_joy_xbox.yaml`) und `twist_mux` (`config/twist_mux.yaml`).
+`twist_joy_xbox.yaml`) und `twist_mux` (`config/twist_mux.yaml`), Configs aus `akiro_description`.
 
 ### 5.5 `system_monitor_node` (C++)
 

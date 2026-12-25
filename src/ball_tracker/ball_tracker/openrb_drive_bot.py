@@ -66,7 +66,7 @@ class OpenRBDriveBot(Node):
         self.odom_frame = self.declare_parameter("odom_frame", "odom").value
         self.base_frame = self.declare_parameter("base_frame", "base_footprint").value
         self.publish_odom_tf = bool(self.declare_parameter("publish_odom_tf", True).value)
-        # Joint names as in urdf/akiro.urdf
+        # Joint names as in akiro_description/urdf/akiro.urdf
         self.left_joint_name = self.declare_parameter("left_joint_name", "left_wheel_joint").value
         self.right_joint_name = self.declare_parameter(
             "right_joint_name", "right_wheel_joint"

@@ -8,12 +8,13 @@ import os
 
 def generate_launch_description():
     bringup_dir = get_package_share_directory('ball_tracker')
+    description_dir = get_package_share_directory('akiro_description')
 
     twist_joy_launch_path = os.path.join(bringup_dir, 'launch', 'teleop_twist_joy.launch.py')
 
     twist_joy_launch_description = IncludeLaunchDescription(PythonLaunchDescriptionSource(twist_joy_launch_path))
 
-    with open(os.path.join(bringup_dir, 'urdf', 'akiro.urdf'), encoding='utf-8') as urdf_file:
+    with open(os.path.join(description_dir, 'urdf', 'akiro.urdf'), encoding='utf-8') as urdf_file:
         robot_description = urdf_file.read()
 
     ld = LaunchDescription()

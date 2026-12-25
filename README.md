@@ -6,9 +6,6 @@ AKIRO is an Open Source Robotics learning platform inspired by Turtlebot3 Burger
 ![akiro.jpg](img/akiro.jpg)
 
 
-### Range detector
-
-    python3 range_detector.py --image tennis-ball.jpg --filter HSV --preview
 
 ## License
 

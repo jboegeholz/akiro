@@ -33,22 +33,22 @@
   <link name="base_link">
     <visual>
       <origin xyz="0.025 0 -0.030" rpy="0 0 -1.570796"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/robot_baseplate_level1.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/robot_baseplate_level1.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="plate_blue"/>
     </visual>
     <visual>
       <origin xyz="0 0.06275 -0.022" rpy="0 0 3.141593"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/dynamixel_mounting_plate.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/dynamixel_mounting_plate.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="pla_grey"/>
     </visual>
     <visual>
       <origin xyz="0 -0.06275 -0.022" rpy="0 0 0"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/dynamixel_mounting_plate.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/dynamixel_mounting_plate.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="pla_grey"/>
     </visual>
     <visual>
       <origin xyz="0 0 -0.022" rpy="0 0 -1.570796"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/battery_holder.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/battery_holder.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="pla_grey"/>
     </visual>
     <collision>
@@ -61,17 +61,17 @@
   <link name="left_wheel_link">
     <visual>
       <origin xyz="0 -0.016 0" rpy="-1.570796 0 0"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/wheel_rim.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/wheel_rim.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="rim_orange"/>
     </visual>
     <visual>
       <origin xyz="0 -0.016 0" rpy="-1.570796 0 0"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/wheel_tire.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/wheel_tire.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="tpu_black"/>
     </visual>
     <visual>
       <origin xyz="0 -0.0185 0" rpy="-1.570796 0 0"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/wheel_spacer.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/wheel_spacer.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="pla_grey"/>
     </visual>
     <collision>
@@ -89,17 +89,17 @@
   <link name="right_wheel_link">
     <visual>
       <origin xyz="0 0.016 0" rpy="1.570796 0 0"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/wheel_rim.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/wheel_rim.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="rim_orange"/>
     </visual>
     <visual>
       <origin xyz="0 0.016 0" rpy="1.570796 0 0"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/wheel_tire.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/wheel_tire.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="tpu_black"/>
     </visual>
     <visual>
       <origin xyz="0 0.0185 0" rpy="1.570796 0 0"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/wheel_spacer.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/wheel_spacer.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="pla_grey"/>
     </visual>
     <collision>
@@ -136,12 +136,12 @@
   <link name="level2_link">
     <visual>
       <origin xyz="0 0 0" rpy="0 0 -1.570796"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/robot_baseplate_level2.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/robot_baseplate_level2.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="plate_blue"/>
     </visual>
     <visual>
       <origin xyz="0.090 0 0.008" rpy="0 0 -1.570796"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/pi_ai_camera_holder.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/pi_ai_camera_holder.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="plate_blue"/>
     </visual>
     <visual>
@@ -204,12 +204,12 @@
   <link name="level3_link">
     <visual>
       <origin xyz="0 0 0" rpy="0 0 -1.570796"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/robot_baseplate_level3.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/robot_baseplate_level3.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="plate_blue"/>
     </visual>
     <visual>
       <origin xyz="0 0 0.008" rpy="0 0 3.141593"/>
-      <geometry><mesh filename="package://ball_tracker/meshes/lidar_hood.stl" scale="0.001 0.001 0.001"/></geometry>
+      <geometry><mesh filename="package://akiro_description/meshes/lidar_hood.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="pla_grey"/>
     </visual>
     <visual>
