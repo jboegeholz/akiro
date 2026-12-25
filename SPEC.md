@@ -4,7 +4,7 @@
 
 ## 1. Ziel
 
-AKIRO ist eine Open-Source-Lernplattform für mobile Robotik auf Basis von **ROS 2 Humble**, inspiriert vom TurtleBot3
+AKIRO ist eine Open-Source-Lernplattform für mobile Robotik auf Basis von **ROS 2 Lyrical**, inspiriert vom TurtleBot3
 Burger. Der Roboter soll
 
 1. per Gamepad fernsteuerbar sein,
@@ -15,7 +15,7 @@ Burger. Der Roboter soll
 
 | Komponente      | Beschreibung                                                                                         |
 |-----------------|------------------------------------------------------------------------------------------------------|
-| Rechner         | Raspberry Pi 5, Ebene 2 (Ubuntu 22.04 / ROS 2 Humble)                                                |
+| Rechner         | Raspberry Pi 4 oder 5, Ebene 2 (Ubuntu 26.04 / ROS 2 Lyrical)                                                |
 | Motorcontroller | ROBOTIS OpenRB-150, per USB (`/dev/ttyACM0`, 57600 Baud)                                             |
 | Antrieb         | 2 × Dynamixel-Servo (Protokoll 2.0), ID 1 = links, ID 2 = rechts, Velocity-Mode, Differentialantrieb |
 | Kamera          | USB-Webcam (`/dev/video0`, 640×480, YUYV) über `v4l2_camera`                                         |
