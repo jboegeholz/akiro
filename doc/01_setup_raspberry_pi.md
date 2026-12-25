@@ -1,7 +1,9 @@
-# Setup 
+# Setup Raspberry-PI
 ## SD-Karte flashen
 ### Etcher installieren
 https://etcher.io/
+
+### Raspbian OS ISO herunterladen
 
 ### ROS2 Lyrical installieren
 
