@@ -95,6 +95,12 @@ Richte die Umgebung ein, indem du die folgende Datei per `source` lädst.
 source /opt/ros/lyrical/setup.bash
 ```
 
+Das gilt nur für das aktuelle Terminal. Damit die Umgebung in jedem neuen Terminal automatisch geladen wird, trage den Befehl einmalig in die `~/.bashrc` ein:
+
+```bash
+echo "source /opt/ros/lyrical/setup.bash" >> ~/.bashrc
+```
+
 > **Hinweis:** Wenn du nicht bash verwendest, ersetze `.bash` durch deine Shell. Mögliche Werte sind: `setup.bash`, `setup.sh`, `setup.zsh`.
 
 #### 4. Installation testen
