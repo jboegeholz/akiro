@@ -171,7 +171,7 @@ Voraussetzungen: User in Gruppe `dialout` (serieller Port), Kamera unter `/dev/v
 | 8  | `.gitignore`                    | `__pycache__/` nur in zwei Ordnern ignoriert                                     | Allgemeinen Eintrag `__pycache__/` ergänzen                     |
 | 9  | `blob_detector.py`              | TODO „normalize keypoints“ (erfolgt bereits in `process_image`)                  | TODO entfernen                                                  |
 | 10 | Lidar                           | RPLIDAR im CAD und URDF, aber kein Treiber im Launch                             | Treiber-Node mit Frame `laser_frame` ergänzen                   |
-| 11 | URDF                            | Abstand der Ebenen (0,075 m) geschätzt, keine Massen (`<inertial>`)              | Nachmessen; Massen für Gazebo ergänzen                          |
+| 11 | URDF                            | Keine Massen (`<inertial>`)                                                      | Massen für Gazebo ergänzen                                      |
 
 ## 9. Mögliche nächste Schritte
 

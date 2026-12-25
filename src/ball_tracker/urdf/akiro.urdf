@@ -7,7 +7,7 @@
     wheel radius 0.0435, track 0.197 (plate edge 0.080 + spacer 0.0025 + half wheel 0.016 per side)
     base_link: middle of the wheel axis, 0.0435 above the ground
 
-  ESTIMATE: standoff length 0.075 between the levels (from img/akiro.jpg, not in the CAD).
+  Standoff length 0.070 between the levels (actual part, not in the CAD).
   To change it to L: level2_joint z = L - 0.022, level3_joint z = L + 0.008, and
   length = L, z = -L/2 on the standoff cylinders.
 
@@ -145,23 +145,23 @@
       <material name="plate_blue"/>
     </visual>
     <visual>
-      <origin xyz="0.07707 0.06707 -0.0375" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <origin xyz="0.07707 0.06707 -0.035" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.070"/></geometry>
       <material name="aluminium"/>
     </visual>
     <visual>
-      <origin xyz="0.07707 -0.06707 -0.0375" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <origin xyz="0.07707 -0.06707 -0.035" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.070"/></geometry>
       <material name="aluminium"/>
     </visual>
     <visual>
-      <origin xyz="-0.07707 0.06707 -0.0375" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <origin xyz="-0.07707 0.06707 -0.035" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.070"/></geometry>
       <material name="aluminium"/>
     </visual>
     <visual>
-      <origin xyz="-0.07707 -0.06707 -0.0375" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <origin xyz="-0.07707 -0.06707 -0.035" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.070"/></geometry>
       <material name="aluminium"/>
     </visual>
     <collision>
@@ -172,7 +172,7 @@
   <joint name="level2_joint" type="fixed">
     <parent link="base_link"/>
     <child link="level2_link"/>
-    <origin xyz="0.025 0 0.053" rpy="0 0 0"/>
+    <origin xyz="0.025 0 0.048" rpy="0 0 0"/>
   </joint>
 
   <!-- Pi AI Camera; origin = front of the lens -->
@@ -213,23 +213,23 @@
       <material name="pla_grey"/>
     </visual>
     <visual>
-      <origin xyz="0.06207 0.06707 -0.0375" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <origin xyz="0.06207 0.06707 -0.035" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.070"/></geometry>
       <material name="aluminium"/>
     </visual>
     <visual>
-      <origin xyz="0.06207 -0.06707 -0.0375" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <origin xyz="0.06207 -0.06707 -0.035" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.070"/></geometry>
       <material name="aluminium"/>
     </visual>
     <visual>
-      <origin xyz="-0.06207 0.06707 -0.0375" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <origin xyz="-0.06207 0.06707 -0.035" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.070"/></geometry>
       <material name="aluminium"/>
     </visual>
     <visual>
-      <origin xyz="-0.06207 -0.06707 -0.0375" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.004" length="0.075"/></geometry>
+      <origin xyz="-0.06207 -0.06707 -0.035" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.004" length="0.070"/></geometry>
       <material name="aluminium"/>
     </visual>
     <collision>
@@ -244,7 +244,7 @@
   <joint name="level3_joint" type="fixed">
     <parent link="level2_link"/>
     <child link="level3_link"/>
-    <origin xyz="0 0 0.083" rpy="0 0 0"/>
+    <origin xyz="0 0 0.078" rpy="0 0 0"/>
   </joint>
 
   <!-- RPLIDAR A1M8; origin = rotation axis at scan height, +x towards the motor (rear) -->
