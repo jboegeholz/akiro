@@ -13,6 +13,8 @@ ROS 2 Lyrical on a Raspberry Pi.
 | Driving with a gamepad        | working     |
 | Wheel odometry and TF         | working     |
 | Ball following with a camera  | in progress |
+| Line following   | planned |
+| Obstacle detection   | planned |
 | Lidar                         | planned     |
 
 Known problems and ideas are tracked in the
