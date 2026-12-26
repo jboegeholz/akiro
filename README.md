@@ -70,6 +70,7 @@ The motors stop as soon as no commands arrive for 0.5 s.
 
 The documentation is in German.
 
+- [Chassis](doc/00_chassis.md)
 - [Raspberry Pi setup](doc/01_setup_raspberry_pi.md)
 - [Architecture](doc/architektur.md)
 - [3D models](3d_models/README.md)

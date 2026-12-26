@@ -127,6 +127,17 @@ Bei Problemen mit der Installation hilft die [Anleitung zur Fehlerbehebung](http
 
 Wenn du andere RMW-Implementierungen verwenden möchtest, sieh in der [entsprechenden Anleitung](https://docs.ros.org/en/lyrical/Get-Started/Installation/RMW-Implementations.html) nach.
 
+## Zugriff auf den Motorcontroller
+
+Das OpenRB-150 ist per USB angeschlossen und erscheint als `/dev/ttyACM0`. Damit du ohne
+`sudo` darauf zugreifen kannst, muss dein User in der Gruppe `dialout` sein:
+
+```bash
+sudo usermod -aG dialout $USER
+```
+
+Melde dich danach ab und wieder an.
+
 ## Build
     
     colcon build
@@ -137,6 +148,11 @@ Wenn du andere RMW-Implementierungen verwenden möchtest, sieh in der [entsprech
 ### Check camera status
 
     v4l2-ctl --list-devices
+
+Die Launch-Files erwarten die USB-Webcam unter `/dev/video0` und nutzen 640×480 Pixel im
+Format YUYV. Ob deine Kamera das unterstützt, zeigt dir:
+
+    v4l2-ctl --device /dev/video0 --list-formats-ext
 
 
 ## Quellen
