@@ -14,7 +14,7 @@ Die Druckteile (Grundplatten, Räder, Halter, Lidar-Haube) liegen als OpenSCAD-Q
 und STL-Dateien in [3d_models](../3d_models/).
 
 Lidar und AI Camera sind optional. Die Software unterstützt beide noch nicht, derzeit
-wird eine USB-Webcam verwendet.
+wird eine normale Raspberry Pi Kamera verwendet.
 
 ## Motoren
 

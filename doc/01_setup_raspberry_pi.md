@@ -5,9 +5,12 @@ https://www.raspberrypi.com/software/
 
 ### Ubuntu 26.04 Image flashen
 1. Modell wählen (z. B. Raspberry Pi 4 oder 5).
+    ![01_setup_rbp_01.png](../img/01_setup_rbp_01.png)
 2. Unter Betriebssystem wählen auf Other general-purpose OS → Ubuntu gehen.
+    ![01_setup_rbp_02.png](../img/01_setup_rbp_02.png)
 3. Ubuntu Desktop 26.04 oder Ubuntu Server 26.04
-
+    ![01_setup_rbp_03.png](../img/01_setup_rbp_03.png)
+4. Speichermedium auswählen
 ### ROS2 Lyrical installieren
 
 #### 1. System einrichten
