@@ -1,0 +1,16 @@
+[Unit]
+Description=AKIRO
+StartLimitIntervalSec=0
+
+[Service]
+User=<user>
+Environment=ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash && source /home/<user>/akiro/install/setup.bash && exec ros2 launch akiro_teleop drive_robot.launch.py'
+Restart=always
+RestartSec=3
+KillSignal=SIGINT
+KillMode=mixed
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target
