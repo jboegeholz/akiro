@@ -29,6 +29,9 @@ Die beiden Dynamixel-Motoren müssen so eingestellt sein:
 Weichen deine Motoren, Räder oder die Spurweite davon ab, passe die
 [Parameter von `openrb_drive_bot`](architektur.md#openrb_drive_bot-paket-akiro_teleop) an.
 
+
+## Bill of Material
+
 | Artikel                | Anzahl | Stückpreis | Gesamtpreis |
 |------------------------|--------|------------|-------------|
 | Raspberry Pi 4B  4GB   | 1      | 100        | 100         |
@@ -36,11 +39,10 @@ Weichen deine Motoren, Räder oder die Spurweite davon ab, passe die
 | Kamera                 | 1      | 30         | 30          |
 | SD-Karte   32GB        | 1      | 12         | 12          |
 | Robotis OpenRB 150     | 1      | 45         | 45          |
-| Dynamixel XL430-W250-T | 2      | 60         | 120         |
+| Dynamixel XL430-W250-T | 2      | 36         | 72         |
 | DC-DC Power Module     | 1      | 5          | 5           |
 | URGENEX 11,2V 2200mAh  | 1      | 20          | 20          |
 | Gamepad F710           | 1      | 35         | 35          |
 | Akku                   | 1      | 30         | 30          |
 | Schrauben-Sortiment    | 1      | 10         | 10          |
 | mini breadboard        | 1      | 5          | 5           |
-| Summe                  |        |            | 310         |
