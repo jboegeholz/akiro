@@ -8,7 +8,7 @@ https://www.raspberrypi.com/software/
     ![01_setup_rbp_01.png](../img/01_setup_rbp_01.png)
 2. Unter Betriebssystem wählen auf Other general-purpose OS → Ubuntu gehen.
     ![01_setup_rbp_02.png](../img/01_setup_rbp_02.png)
-3. Ubuntu Desktop 26.04 oder Ubuntu Server 26.04
+3. Ubuntu Desktop 26.04 oder Ubuntu Server 26.04 LTS 
     ![01_setup_rbp_03.png](../img/01_setup_rbp_03.png)
 4. Speichermedium auswählen
     ![01_setup_rbp_04.png](../img/01_setup_rbp_04.png)
@@ -16,7 +16,9 @@ https://www.raspberrypi.com/software/
     ![01_setup_rbp_05.png](../img/01_setup_rbp_05.png)
 
 ### Raspberry Pi booten
-
+Für die Ersteinrichtung brauchen wir Maus und Tastatur.
+1. Sprache einstellen -> Deutsch
+2. Texteingabe / Tastaturbelegung -> German
 ### ROS2 Lyrical installieren
 
 #### 1. System einrichten

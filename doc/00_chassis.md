@@ -1,4 +1,5 @@
 # Zusammenbau des Chassis
+![akiro_beschriftet.jpg](../img/akiro_beschriftet.jpg)
 
 ## Aufbau
 
