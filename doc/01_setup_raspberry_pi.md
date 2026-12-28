@@ -11,13 +11,19 @@ https://www.raspberrypi.com/software/
 3. Ubuntu Desktop 26.04 oder Ubuntu Server 26.04
     ![01_setup_rbp_03.png](../img/01_setup_rbp_03.png)
 4. Speichermedium auswählen
+    ![01_setup_rbp_04.png](../img/01_setup_rbp_04.png)
+5. Image auf Karte schreiben
+    ![01_setup_rbp_05.png](../img/01_setup_rbp_05.png)
+
+### Raspberry Pi booten
+
 ### ROS2 Lyrical installieren
 
 #### 1. System einrichten
 
 **Locale einstellen**
 
-Stelle sicher, dass eine Locale mit UTF-8-Unterstützung eingestellt ist. In einer minimalen Umgebung (z. B. einem Docker-Container) ist womöglich nur eine einfache Locale wie `POSIX` gesetzt. Getestet wird mit den folgenden Einstellungen, eine andere Locale mit UTF-8-Unterstützung sollte aber ebenfalls funktionieren.
+Stelle sicher, dass eine Locale mit UTF-8-Unterstützung eingestellt ist. 
 
 ```bash
 locale  # auf UTF-8 prüfen
@@ -34,19 +40,19 @@ Das apt-Repository von ROS 2 muss zum System hinzugefügt werden.
 
 1. Stelle sicher, dass das Ubuntu-Universe-Repository aktiviert ist.
 
-   ```bash
-   sudo apt install software-properties-common
-   sudo add-apt-repository universe
-   ```
+```bash
+sudo apt install software-properties-common
+sudo add-apt-repository universe
+```
 
 2. Installiere die [ros-apt-source](https://github.com/ros-infrastructure/ros-apt-source/)-Pakete. Sie liefern die Schlüssel und die apt-Quellenkonfiguration für die verschiedenen ROS-Repositories.
 
-   ```bash
-   sudo apt update && sudo apt install curl -y
-   export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
-   curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
-   sudo dpkg -i /tmp/ros2-apt-source.deb
-   ```
+```bash
+sudo apt update && sudo apt install curl -y
+export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
+curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb
+```
 
    Die Installation des Pakets `ros2-apt-source` richtet die ROS-Repositories auf dem System ein. Die Repository-Konfiguration wird automatisch aktualisiert, sobald neue Versionen dieses Pakets in den ROS-Repositories erscheinen.
 
@@ -66,7 +72,8 @@ Aktualisiere den Cache der apt-Repositories.
 sudo apt update
 ```
 
-Stelle sicher, dass das System aktuell ist. ROS-Pakete werden auf häufig aktualisierten Ubuntu-Systemen gebaut. Bringe das System immer auf den neuesten Stand, bevor du neue Pakete installierst.
+Stelle sicher, dass das System aktuell ist. ROS-Pakete werden auf häufig aktualisierten Ubuntu-Systemen gebaut. 
+Bringe das System immer auf den neuesten Stand, bevor du neue Pakete installierst.
 
 ```bash
 sudo apt upgrade
@@ -85,10 +92,6 @@ Installiere ROS mit einer der folgenden Varianten:
   ```bash
   sudo apt install ros-lyrical-ros-base
   ```
-
-**Optional: Weitere RMW-Implementierungen installieren**
-
-Optionale RMW-Pakete kannst du installieren, wenn dein Projekt statt des Standards einen anderen unterstützten DDS- oder Zenoh-Anbieter benötigt. ROS 2 verwendet standardmäßig die Middleware Fast DDS, die Middleware (RMW) lässt sich aber zur Laufzeit austauschen. Siehe dazu die [Anleitung zur Arbeit mit mehreren RMWs](https://docs.ros.org/en/lyrical/Get-Started/Installation/RMW-Implementations/Working-with-multiple-RMW-implementations.html).
 
 #### 3. Umgebung einrichten
 
