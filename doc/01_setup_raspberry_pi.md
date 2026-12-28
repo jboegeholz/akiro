@@ -1,4 +1,5 @@
 # Setup Raspberry-PI
+
 ## SD-Karte flashen
 ### Pi Imager installieren
 https://www.raspberrypi.com/software/
@@ -15,13 +16,16 @@ https://www.raspberrypi.com/software/
 5. Image auf Karte schreiben
     ![01_setup_rbp_05.png](../img/01_setup_rbp_05.png)
 
-### Raspberry Pi booten
+## Raspberry Pi booten
 Für die Ersteinrichtung brauchen wir Maus und Tastatur.
 1. Sprache einstellen -> Deutsch
 2. Texteingabe / Tastaturbelegung -> German
-### ROS2 Lyrical installieren
 
-#### 1. System einrichten
+
+
+## ROS2 Lyrical installieren
+
+### 1. System einrichten
 
 **Locale einstellen**
 
@@ -56,7 +60,8 @@ curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-a
 sudo dpkg -i /tmp/ros2-apt-source.deb
 ```
 
-   Die Installation des Pakets `ros2-apt-source` richtet die ROS-Repositories auf dem System ein. Die Repository-Konfiguration wird automatisch aktualisiert, sobald neue Versionen dieses Pakets in den ROS-Repositories erscheinen.
+Die Installation des Pakets `ros2-apt-source` richtet die ROS-Repositories auf dem System ein. Die Repository-Konfiguration wird automatisch
+aktualisiert, sobald neue Versionen dieses Pakets in den ROS-Repositories erscheinen.
 
 **Optional: Entwicklungswerkzeuge installieren**
 
@@ -66,7 +71,7 @@ Zum Bauen von Paketen und für andere ROS-Entwicklungsarbeiten `ros-dev-tools` i
 sudo apt update && sudo apt install ros-dev-tools
 ```
 
-#### 2. ROS installieren
+### 2. ROS installieren
 
 Aktualisiere den Cache der apt-Repositories.
 
@@ -95,7 +100,7 @@ Installiere ROS mit einer der folgenden Varianten:
   sudo apt install ros-lyrical-ros-base
   ```
 
-#### 3. Umgebung einrichten
+### 3. Umgebung einrichten
 
 Richte die Umgebung ein, indem du die folgende Datei per `source` lädst.
 
@@ -111,7 +116,7 @@ echo "source /opt/ros/lyrical/setup.bash" >> ~/.bashrc
 
 > **Hinweis:** Wenn du nicht bash verwendest, ersetze `.bash` durch deine Shell. Mögliche Werte sind: `setup.bash`, `setup.sh`, `setup.zsh`.
 
-#### 4. Installation testen
+### 4. Installation testen
 
 Wenn du `ros-lyrical-desktop` installiert hast, kannst du mit einigen Beispielen prüfen, ob die Installation erfolgreich war.
 
