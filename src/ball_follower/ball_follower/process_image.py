@@ -3,9 +3,9 @@ from rclpy.node import Node
 from sensor_msgs.msg import Image
 from cv_bridge import CvBridge, CvBridgeError
 import cv2
-import numpy as np
 from geometry_msgs.msg import Point
-from blob_detector import BlobDetector
+
+from ball_follower.blob_detector import BlobDetector
 
 
 class ImageSubscriber(Node):
@@ -22,6 +22,7 @@ class ImageSubscriber(Node):
         self.blob_detector = BlobDetector()
 
         self.publisher = self.create_publisher(Point, '/ball_keypoint', 10)
+        self.debug_publisher = self.create_publisher(Image, '/ball_debug_image', 1)
 
     def listener_callback(self, msg):
         try:
@@ -42,10 +43,18 @@ class ImageSubscriber(Node):
             normalized_keypoint = Point(x=biggest_keypoint.pt[0] / image.shape[1], y=biggest_keypoint.pt[1] / image.shape[0], z=biggest_keypoint.size)
             self.publisher.publish(normalized_keypoint)
 
-        image_with_keypoints = cv2.drawKeypoints(working_image, keypoints, np.array([]), (0, 0, 255),
-                                                 cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS)
-        cv2.imshow("Keypoints", image_with_keypoints)
-        cv2.waitKey(1)
+        if self.debug_publisher.get_subscription_count() > 0:
+            annotated = cv2.drawKeypoints(
+                working_image, keypoints, None, (0, 0, 255),
+                cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS,
+            )
+            try:
+                debug_msg = self.bridge.cv2_to_imgmsg(annotated, encoding='bgr8')
+            except CvBridgeError as exc:
+                self.get_logger().error(f'Could not convert debug image: {exc}')
+                return
+            debug_msg.header = msg.header
+            self.debug_publisher.publish(debug_msg)
 
 
 def main(args=None):

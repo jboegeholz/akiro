@@ -84,10 +84,11 @@ weiteren Parameter findest du in
 
 Sucht im Kamerabild nach dem Ball und veröffentlicht den größten Treffer.
 
-| Richtung  | Topic            | Typ                   |
-|-----------|------------------|-----------------------|
-| Subscribe | `/image_raw`     | `sensor_msgs/Image`   |
-| Publish   | `/ball_keypoint` | `geometry_msgs/Point` |
+| Richtung  | Topic               | Typ                   |
+|-----------|---------------------|-----------------------|
+| Subscribe | `/image_raw`        | `sensor_msgs/Image`   |
+| Publish   | `/ball_keypoint`    | `geometry_msgs/Point` |
+| Publish   | `/ball_debug_image` | `sensor_msgs/Image`   |
 
 In `/ball_keypoint` stehen:
 
@@ -97,6 +98,11 @@ In `/ball_keypoint` stehen:
 Ablauf: Weichzeichnen → HSV-Farbraum → Farbfilter → Blob-Detection. Farbbereich und
 Filterwerte stehen in
 [blob_detector.py](../src/ball_follower/ball_follower/blob_detector.py).
+
+`process_image` läuft auch per SSH ohne Display. Für die Vorschau auf einem
+Rechner im selben ROS-2-Netz in `rqt_image_view` das Topic `/ball_debug_image`
+auswählen. Nur solange das Topic abonniert ist, zeichnet der Node die Treffer
+rot in die Filtermaske ein und sendet das Bild.
 
 ### `follow_ball` (Paket `ball_follower`)
 
@@ -148,7 +154,7 @@ beschrieben.
 |-----------------------------------------------|--------------------------------------------------------------------------------------|
 | `akiro_teleop drive_robot.launch.py`          | Gamepad und Motoren                                                                  |
 | `ball_follower start_robot.launch.py`         | zusätzlich `robot_state_publisher`; Ballverfolgung ist vorbereitet, aber deaktiviert |
-| `ball_follower test_blob_detection.launch.py` | nur Kamera und `process_image`, benötigt ein Display                                 |
+| `ball_follower test_blob_detection.launch.py` | nur Kamera und `process_image`, auch ohne Display                                     |
 | `akiro_teleop teleop_twist_joy.launch.py`     | nur Gamepad und `twist_mux`, wird von den ersten beiden eingebunden                  |
 
 Für das Robotermodell in RViz brauchst du `start_robot.launch.py`. Mit
