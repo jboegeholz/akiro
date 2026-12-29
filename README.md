@@ -4,7 +4,7 @@ AKIRO is an open source learning platform for mobile robotics, inspired by the
 TurtleBot3 Burger. It is 3D-printed, built from off-the-shelf parts and runs
 ROS 2 Lyrical on a Raspberry Pi.
 
-![AKIRO robot](img/akiro.jpg)
+![akiro_beschriftet.jpg](img/akiro_beschriftet.jpg)
 
 ## Status
 
