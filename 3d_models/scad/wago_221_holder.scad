@@ -11,7 +11,8 @@
 //
 // Screwed down with one M3 countersunk screw per pocket (two if there is only
 // one pocket) through the floor under the connector. M3x8 / M3x10 countersunk
-// (ISO 10642) from the top into captive nuts on the underside of the baseplate.
+// (ISO 10642) from the top into captive nuts on the underside of the baseplate,
+// or M3x10 from below into captive nuts on the top side when hanging under level 2.
 //
 // Coordinates: wire direction is Y, the pockets are lined up along X.
 

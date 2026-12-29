@@ -8,7 +8,8 @@
 //   0.75-1.25 mm: 19.2 | 1.25-2 mm: 19.4 | 2-3 mm: 19.8   (height always 12.9)
 //
 // M3x10 from the top into captive nuts on the underside of the baseplate
-// (m3_nut_hole() in robot_baseplate_common.scad).
+// (m3_nut_hole() in robot_baseplate_common.scad), or from below into captive
+// nuts on the top side when hanging under level 2 (m3_nut_hole_top()).
 // Print lying on the front face (upright on the bed): no supports needed and
 // the cutout gets accurate.
 

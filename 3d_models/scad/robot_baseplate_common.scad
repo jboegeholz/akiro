@@ -170,6 +170,21 @@ cam_nut_width_af   = 5.5;              // M3 hex nut (ISO 4032)
 cam_nut_clearance  = 0.3;
 cam_nut_pocket_depth = 4.4;            // nut 2.4 mm sits 2 mm deep -> M3x10 grips fully, doesn't stick out
 
+// Switch holder (switch_holder.scad) under the rear edge, right - level 2.
+// Hangs upside down, the switch faces the rear. M3x10 from below through the
+// holder base into captive nuts on the top side.
+switch_holder_center_x     = 36;       // between cable slot and corner standoff
+switch_holder_from_rear    = 0;        // rear edge of baseplate to front face of the holder, 0 = flush
+switch_holder_hole_spacing = 32;       // = base_hole_spacing in switch_holder.scad
+switch_holder_hole_y       = -12;      // = base_hole_y in switch_holder.scad
+
+// WAGO holder (wago_221_holder.scad) under the plate, rear left - level 2.
+// Hangs upside down in front of the SD card notch, spring arms to the rear, wires
+// to the front. M3x10 countersunk from below into captive nuts on the top side
+// (under the Pi: insert the nuts before mounting the Pi).
+wago_holder_center    = [-33, -58];    // X, Y
+wago_holder_hole_xs   = [-10.1, 10.1]; // = screw_xs in wago_221_holder.scad (clamp_count = 2)
+
 // =========================
 // Derived values
 // =========================
@@ -227,6 +242,11 @@ lidar_scan_z = lidar_feet_height + lidar_scan_above_mount;   // above the plate 
 cam_holder_front_y = plate_length / 2 - cam_holder_front_from_edge;
 cam_holder_holes = [for (sx = [-1, 1])
                         [sx * cam_holder_hole_spacing / 2, cam_holder_front_y + cam_holder_hole_y]];
+
+switch_holder_holes = [for (sx = [-1, 1])
+                           [switch_holder_center_x + sx * switch_holder_hole_spacing / 2,
+                            -plate_length / 2 + switch_holder_from_rear - switch_holder_hole_y]];
+wago_holder_holes = [for (x = wago_holder_hole_xs) wago_holder_center + [x, 0]];
 
 // =========================
 // Modules
@@ -332,6 +352,19 @@ module m3_nut_hole(d = 3.4) {
         cylinder(d = d, h = plate_thickness + 2 * eps, $fn = 24);
     translate([0, 0, -eps])
         cylinder(d = (cam_nut_width_af + cam_nut_clearance) / cos(30), h = cam_nut_pocket_depth + eps, $fn = 6);
+}
+
+// Same with the nut pocket on the top side, for parts hanging under the plate
+module m3_nut_hole_top() {
+    translate([0, 0, plate_thickness]) mirror([0, 0, 1]) m3_nut_hole();
+}
+
+module switch_holder_holes() {
+    for (h = switch_holder_holes) translate([h[0], h[1], 0]) m3_nut_hole_top();
+}
+
+module wago_holder_holes() {
+    for (h = wago_holder_holes) translate([h[0], h[1], 0]) m3_nut_hole_top();
 }
 
 module battery_holes() {
