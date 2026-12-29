@@ -8,6 +8,7 @@ from rclpy.node import Node
 from sensor_msgs.msg import JointState
 from tf2_ros import TransformBroadcaster
 
+from akiro_teleop.drive_kinematics import limit_and_invert, twist_to_rpm
 from akiro_teleop.wheel_odometry import WheelOdometry, to_signed_32
 
 try:
@@ -229,20 +230,6 @@ class OpenRBDriveBot(Node):
             transform.transform.rotation.w = qw
             self.tf_broadcaster.sendTransform(transform)
 
-    def _twist_to_rpm(self, linear_x: float, angular_z: float):
-        angular_component = angular_z * self.angular_gain
-        left_mps = linear_x - angular_component * (self.wheel_base_m / 2.0)
-        right_mps = linear_x + angular_component * (self.wheel_base_m / 2.0)
-
-        left_rpm = (left_mps / (2.0 * math.pi * self.wheel_radius_m)) * 60.0
-        right_rpm = (right_mps / (2.0 * math.pi * self.wheel_radius_m)) * 60.0
-        return left_rpm, right_rpm
-
-    def _limit_and_invert(self, rpm: float, invert: bool) -> float:
-        if invert:
-            rpm = -rpm
-        return max(min(rpm, self.max_rpm), -self.max_rpm)
-
     def _rpm_to_raw_velocity(self, rpm: float) -> int:
         return int(round(rpm / self.velocity_unit_rpm))
 
@@ -269,13 +256,19 @@ class OpenRBDriveBot(Node):
         self._write_u32(motor_id, self.addr_goal_velocity, raw_goal_u32, "Write Goal Velocity")
 
     def _send_wheel_rpms(self, left_rpm: float, right_rpm: float):
-        left_rpm = self._limit_and_invert(left_rpm, self.invert_left)
-        right_rpm = self._limit_and_invert(right_rpm, self.invert_right)
+        left_rpm = limit_and_invert(left_rpm, max_rpm=self.max_rpm, invert=self.invert_left)
+        right_rpm = limit_and_invert(right_rpm, max_rpm=self.max_rpm, invert=self.invert_right)
         self._send_goal_velocity(self.left_motor_id, left_rpm)
         self._send_goal_velocity(self.right_motor_id, right_rpm)
 
     def _on_cmd_vel(self, msg: Twist):
-        left_rpm, right_rpm = self._twist_to_rpm(msg.linear.x, msg.angular.z)
+        left_rpm, right_rpm = twist_to_rpm(
+            msg.linear.x,
+            msg.angular.z,
+            wheel_radius_m=self.wheel_radius_m,
+            wheel_base_m=self.wheel_base_m,
+            angular_gain=self.angular_gain,
+        )
         try:
             self._send_wheel_rpms(left_rpm, right_rpm)
         except Exception as exc:
