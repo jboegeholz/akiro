@@ -116,7 +116,9 @@ usb_hole_diameter   = 2.6;             // M2 with extra play for the measuring t
 pi_board_size     = [56, 85];          // X, Y (board rotated: long side along Y)
 pi_hole_pattern   = [49, 58];          // hole spacing X, Y
 pi_hole_inset     = 3.5;               // hole centre to board edge (side and SD card end)
-pi_from_rear      = 20;                // rear edge of baseplate to rear edge of the board (SD card end)
+pi_from_rear      = 0;                 // rear edge of baseplate to rear edge of the board (SD card end)
+                                       // 0 = flush, so the SD card sticks out behind the plate (about 2-3 mm)
+                                       // and can be gripped; less leaves no wall behind the rear nut pockets
 pi_from_left      = 19;                // left edge of baseplate to left edge of the board
                                        // (keeps 2 mm to the Ø8 standoff at the inner corner hole)
 pi_dome_diameter  = 6;
@@ -126,6 +128,11 @@ pi_nut_width_af   = 5.0;               // M2.5 hex nut (ISO 4032) width across f
 pi_nut_clearance  = 0.3;               // added to the width across flats for FDM
 pi_nut_pocket_depth = 4;               // pocket on the underside; nut 2 mm thick sits 2 mm deep,
                                        // so an M2.5x14 from the top grips fully and doesn't stick out
+
+// Finger notch in the rear edge under the SD card, centred on the board,
+// to grip the card from below as well.
+pi_sd_notch_size   = [20, 12];         // X, Y (depth from the rear edge)
+pi_sd_notch_radius = 5;                // inner corners
 
 // Cable slot in the middle of the plate (X = 0), next to the Pi's USB-C power
 // port, to pull the power cables down to level 1. Pi 5: USB-C sits on the long
@@ -190,6 +197,8 @@ pi_origin = [-plate_width / 2 + pi_from_left, -plate_length / 2 + pi_from_rear];
 pi_holes = [for (i = [0, 1], j = [0, 1])
                 pi_origin + [pi_hole_inset + i * pi_hole_pattern[0],
                              pi_hole_inset + j * pi_hole_pattern[1]]];
+
+pi_sd_notch_x = pi_origin[0] + pi_board_size[0] / 2;
 
 // Slot centre: left of the board, centred on the USB-C port
 pi_usbc_y = pi_origin[1] + pi_usbc_from_sd_end;
@@ -305,6 +314,16 @@ module pi_cable_slot() {
         linear_extrude(height = plate_thickness + 2 * eps)
             offset(r = pi_cable_slot_radius)
                 square(pi_cable_slot_size - 2 * [pi_cable_slot_radius, pi_cable_slot_radius], center = true);
+}
+
+// Open towards the rear: the rounded square extends beyond the plate edge
+module pi_sd_notch() {
+    r = pi_sd_notch_radius;
+    translate([pi_sd_notch_x, -plate_length / 2 + pi_sd_notch_size[1], -eps])
+        linear_extrude(height = plate_thickness + 2 * eps)
+            offset(r = r)
+                translate([-pi_sd_notch_size[0] / 2 + r, -2 * pi_sd_notch_size[1] + r])
+                    square([pi_sd_notch_size[0] - 2 * r, 2 * pi_sd_notch_size[1] - 2 * r]);
 }
 
 // M3 through hole with a hex nut pocket on the underside (camera holder, battery tray)
