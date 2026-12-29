@@ -19,7 +19,9 @@ https://www.raspberrypi.com/software/
 ## Raspberry Pi booten
 Für die Ersteinrichtung brauchen wir Maus und Tastatur.
 1. Sprache einstellen -> Deutsch
+    ![01_setup_rbp_06.jpg](../img/01_setup_rbp_06.jpg)
 2. Texteingabe / Tastaturbelegung -> German
+    ![01_setup_rbp_07.jpg](../img/01_setup_rbp_07.jpg)
 
 
 
