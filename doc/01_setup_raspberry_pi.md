@@ -9,7 +9,7 @@ https://www.raspberrypi.com/software/
     ![01_setup_rbp_01.png](../img/01_setup_rbp_01.png)
 2. Unter Betriebssystem wählen auf Other general-purpose OS → Ubuntu gehen.
     ![01_setup_rbp_02.png](../img/01_setup_rbp_02.png)
-3. Ubuntu Desktop 26.04 oder Ubuntu Server 26.04 LTS 
+3. Ubuntu Desktop 26.04 LTS 
     ![01_setup_rbp_03.png](../img/01_setup_rbp_03.png)
 4. Speichermedium auswählen
     ![01_setup_rbp_04.png](../img/01_setup_rbp_04.png)
@@ -23,7 +23,15 @@ Für die Ersteinrichtung brauchen wir Maus und Tastatur.
 2. Texteingabe / Tastaturbelegung -> German
     ![01_setup_rbp_07.jpg](../img/01_setup_rbp_07.jpg)
 
+## git installieren
 
+    sudo apt-get install git 
+
+
+## Dieses Repo klonen
+
+    cd ~
+    git clone https://github.com/jboegeholz/akiro.git      
 
 ## ROS2 Lyrical installieren
 
@@ -92,15 +100,9 @@ Installiere ROS mit einer der folgenden Varianten:
 
 - **Desktop-Installation (empfohlen):** ROS, RViz, Demos, Tutorials.
 
-  ```bash
-  sudo apt install ros-lyrical-desktop
-  ```
-
-- **ROS-Base-Installation (Minimalumfang):** Kommunikationsbibliotheken, Message-Pakete, Kommandozeilenwerkzeuge. Keine GUI-Werkzeuge.
-
-  ```bash
-  sudo apt install ros-lyrical-ros-base
-  ```
+```bash
+sudo apt install ros-lyrical-desktop
+```
 
 ### 3. Umgebung einrichten
 
