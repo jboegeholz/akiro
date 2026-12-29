@@ -1,4 +1,4 @@
-// Dynamixel mounting plate (rebuild of "dynamixel_mounting_plate.3mf", v10)
+// Dynamixel mounting plate
 // Base plate screwed to the chassis with 4 M3 screws from below into captive
 // hex nuts (nut pockets on the top side, so screws can be fitted with the servo mounted),
 // two side walls and four lugs with horizontal screw holes for the servo.

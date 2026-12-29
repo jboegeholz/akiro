@@ -1,4 +1,4 @@
-// Dynamixel -> LEGO Technic axle adapter (rebuild of "dynamixel_lego_adapter v4.stl")
+// Dynamixel -> LEGO Technic axle adapter
 // Disc screwed onto the servo horn, with a hub that takes a LEGO cross axle.
 
 $fn = 128;
