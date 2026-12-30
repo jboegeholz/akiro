@@ -2,7 +2,7 @@
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Point, Vector3
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import TwistStamped
 
 
 class FollowBall(Node):
@@ -16,7 +16,7 @@ class FollowBall(Node):
             10)
         self.get_logger().info('<< Subscribed to /ball_keypoint')
 
-        self.publisher = self.create_publisher(Twist, '/cmd_vel', 10)
+        self.publisher = self.create_publisher(TwistStamped, '/cmd_vel', 10)
 
     def listener_callback(self, msg):
         x = msg.x
@@ -25,7 +25,12 @@ class FollowBall(Node):
         self.get_logger().info(f"Received keypoint: x: {x} y: {y} size: {size}")
         # convert keypoint to drive command
 
-        self.publisher.publish(Twist(linear=Vector3(x=linear_x), angular=Vector3(z=angular_z)))
+        cmd = TwistStamped()
+        cmd.header.stamp = self.get_clock().now().to_msg()
+        cmd.header.frame_id = 'base_footprint'
+        cmd.twist.linear = Vector3(x=linear_x)
+        cmd.twist.angular = Vector3(z=angular_z)
+        self.publisher.publish(cmd)
 
 def main(args=None):
     rclpy.init(args=args)

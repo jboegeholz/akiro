@@ -2,7 +2,7 @@ import math
 import time
 
 import rclpy
-from geometry_msgs.msg import TransformStamped, Twist
+from geometry_msgs.msg import TransformStamped, TwistStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
@@ -84,7 +84,7 @@ class OpenRBDriveBot(Node):
         self._configure_motor(self.right_motor_id)
 
         self.subscription = self.create_subscription(
-            Twist, self.cmd_vel_topic, self._on_cmd_vel, 10
+            TwistStamped, self.cmd_vel_topic, self._on_cmd_vel, 10
         )
 
         self.last_cmd_time = time.monotonic()
@@ -274,8 +274,8 @@ class OpenRBDriveBot(Node):
         self._send_goal_velocity(self.left_motor_id, left_rpm)
         self._send_goal_velocity(self.right_motor_id, right_rpm)
 
-    def _on_cmd_vel(self, msg: Twist):
-        left_rpm, right_rpm = self._twist_to_rpm(msg.linear.x, msg.angular.z)
+    def _on_cmd_vel(self, msg: TwistStamped):
+        left_rpm, right_rpm = self._twist_to_rpm(msg.twist.linear.x, msg.twist.angular.z)
         try:
             self._send_wheel_rpms(left_rpm, right_rpm)
         except Exception as exc:

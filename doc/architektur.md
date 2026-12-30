@@ -32,7 +32,8 @@ Das Gamepad hat Vorrang, solange die Freigabetaste gedrückt ist. So kannst du
 jederzeit eingreifen, wenn der Roboter autonom fährt.
 
 Neue autonome Funktionen veröffentlichen auf `/cmd_vel`, nie direkt auf
-`/cmd_vel_out`. Sonst umgehen sie den Vorrang des Gamepads.
+`/cmd_vel_out`. Sonst umgehen sie den Vorrang des Gamepads. Alle Fahrbefehle sind
+vom Typ `geometry_msgs/TwistStamped`.
 
 ## Nodes
 
@@ -41,12 +42,12 @@ Neue autonome Funktionen veröffentlichen auf `/cmd_vel`, nie direkt auf
 Rechnet Fahrbefehle in Radgeschwindigkeiten um, steuert die Motoren und berechnet
 aus den Encodern die Odometrie.
 
-| Richtung  | Topic           | Typ                       |
-|-----------|-----------------|---------------------------|
-| Subscribe | `/cmd_vel_out`  | `geometry_msgs/Twist`     |
-| Publish   | `/odom`         | `nav_msgs/Odometry`       |
-| Publish   | `/joint_states` | `sensor_msgs/JointState`  |
-| Publish   | `/tf`           | `odom` → `base_footprint` |
+| Richtung  | Topic           | Typ                          |
+|-----------|-----------------|------------------------------|
+| Subscribe | `/cmd_vel_out`  | `geometry_msgs/TwistStamped` |
+| Publish   | `/odom`         | `nav_msgs/Odometry`          |
+| Publish   | `/joint_states` | `sensor_msgs/JointState`     |
+| Publish   | `/tf`           | `odom` → `base_footprint`    |
 
 **Kinematik** des Differentialantriebs:
 
@@ -103,10 +104,10 @@ Filterwerte stehen in
 Soll den Ball in der Bildmitte halten und über seine Größe den Abstand regeln. Die
 Regelung ist noch nicht implementiert.
 
-| Richtung  | Topic            | Typ                   |
-|-----------|------------------|-----------------------|
-| Subscribe | `/ball_keypoint` | `geometry_msgs/Point` |
-| Publish   | `/cmd_vel`       | `geometry_msgs/Twist` |
+| Richtung  | Topic            | Typ                          |
+|-----------|------------------|------------------------------|
+| Subscribe | `/ball_keypoint` | `geometry_msgs/Point`        |
+| Publish   | `/cmd_vel`       | `geometry_msgs/TwistStamped` |
 
 Ist kein Ball zu sehen, sendet der Node nichts, und `openrb_drive_bot` stoppt die
 Motoren nach Ablauf des Timeouts.
