@@ -1,8 +1,16 @@
 # Steuerung mit dem Gamepad
+sudo apt install ros-lyrical-teleop-twist-joy
+sudo apt install ros-lyrical-twist-mux
+sudo apt install ros-lyrical-dynamixel-sdk
+sudo usermod -aG dialout,input $USER
+sudo chmod 666 /tty/ttyACM0
+
 
 ## Service einrichten
 
-sudo usermod -aG dialout,input $USER
+
+
+
 
 akiro.service nch /etc/systemd/system/akiro.service, <user> kopieren
 

@@ -131,7 +131,7 @@ class OpenRBDriveBot(Node):
         )
         if velocity_limit_raw <= 0:
             velocity_limit_raw = self.max_raw_velocity_fallback
-            self.get_logger().warn(
+            self.get_logger().warning(
                 f"DXL ID {motor_id}: invalid velocity Limit read, use fallback "
                 f"{self.max_raw_velocity_fallback}."
             )
@@ -252,7 +252,7 @@ class OpenRBDriveBot(Node):
         )
         clamped = max(min(raw_velocity, velocity_limit_raw), -velocity_limit_raw)
         if clamped != raw_velocity and (time.monotonic() - self.last_velocity_clamp_log_time) > 1.0:
-            self.get_logger().warn(
+            self.get_logger().warning(
                 f"DXL ID {motor_id}: Goal Velocity {raw_velocity} clamped on {clamped} "
                 f"(Limit: +/-{velocity_limit_raw})."
             )
@@ -297,7 +297,7 @@ class OpenRBDriveBot(Node):
         if self.timeout_triggered:
             return
 
-        self.get_logger().warn(
+        self.get_logger().warning(
             f"No cmd_vel received for {self.cmd_timeout_sec:.2f}, stop motors."
         )
         try:
@@ -314,7 +314,7 @@ class OpenRBDriveBot(Node):
                 self._write_u8(self.left_motor_id, self.addr_torque_enable, 0, "Torque Off")
                 self._write_u8(self.right_motor_id, self.addr_torque_enable, 0, "Torque Off")
         except Exception as exc:  # pragma: no cover - best effort during shutdown
-            self.get_logger().warn(f"Shutdown cleanup failed: {exc}")
+            self.get_logger().warning(f"Shutdown cleanup failed: {exc}")
         finally:
             try:
                 self.port_handler.closePort()
