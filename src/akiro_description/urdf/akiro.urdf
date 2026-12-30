@@ -11,7 +11,11 @@
   To change it to L: level2_joint z = L - 0.022, level3_joint z = L + 0.008, and
   length = L, z = -L/2 on the standoff cylinders.
 
-  No <inertial> elements yet: fine for TF/RViz, but Gazebo needs masses.
+  Masses and inertias are estimates, not weighed: printed parts from the STL volumes as PLA
+  with 40 % effective infill, plus motors (57 g each, in base_link), battery (180 g), Pi (46 g),
+  OpenRB (30 g) and RPLIDAR (170 g, in level3_link, so laser_frame has no mass of its own).
+  Missing: screws, standoffs, cables, DC-DC converter.
+  After weighing a link, scale its mass and inertia by the same factor.
 -->
 <robot name="akiro">
   <material name="plate_blue"><color rgba="0.1 0.2 0.75 1"/></material>
@@ -31,6 +35,11 @@
 
   <!-- Level 1 with motor mounting plates and battery tray -->
   <link name="base_link">
+    <inertial>
+      <origin xyz="0.0067 0 -0.0097" rpy="0 0 0"/>
+      <mass value="0.423"/>
+      <inertia ixx="0.000724" ixy="0" ixz="0" iyy="0.000603" iyz="0" izz="0.001175"/>
+    </inertial>
     <visual>
       <origin xyz="0.025 0 -0.030" rpy="0 0 -1.570796"/>
       <geometry><mesh filename="package://akiro_description/meshes/robot_baseplate_level1.stl" scale="0.001 0.001 0.001"/></geometry>
@@ -57,8 +66,14 @@
     </collision>
   </link>
 
-  <!-- Drive wheels: link origin in the middle of the wheel, web side towards the servo -->
+  <!-- Drive wheels: link origin in the middle of the wheel, web side towards the servo.
+       Joint limits: XL430-W250-T at 11.1 V, stall torque 1.4 Nm, no-load speed 57 rpm -->
   <link name="left_wheel_link">
+    <inertial>
+      <origin xyz="0 -0.0021 0" rpy="0 0 0"/>
+      <mass value="0.034"/>
+      <inertia ixx="0.000025" ixy="0" ixz="0" iyy="0.000043" iyz="0" izz="0.000025"/>
+    </inertial>
     <visual>
       <origin xyz="0 -0.016 0" rpy="-1.570796 0 0"/>
       <geometry><mesh filename="package://akiro_description/meshes/wheel_rim.stl" scale="0.001 0.001 0.001"/></geometry>
@@ -84,9 +99,15 @@
     <child link="left_wheel_link"/>
     <origin xyz="0 0.0985 0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
+    <limit effort="1.4" velocity="5.97"/>
   </joint>
 
   <link name="right_wheel_link">
+    <inertial>
+      <origin xyz="0 0.0021 0" rpy="0 0 0"/>
+      <mass value="0.034"/>
+      <inertia ixx="0.000025" ixy="0" ixz="0" iyy="0.000043" iyz="0" izz="0.000025"/>
+    </inertial>
     <visual>
       <origin xyz="0 0.016 0" rpy="1.570796 0 0"/>
       <geometry><mesh filename="package://akiro_description/meshes/wheel_rim.stl" scale="0.001 0.001 0.001"/></geometry>
@@ -112,10 +133,16 @@
     <child link="right_wheel_link"/>
     <origin xyz="0 -0.0985 0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
+    <limit effort="1.4" velocity="5.97"/>
   </joint>
 
   <!-- Ball caster, Pololu #952, 1/2 inch ball -->
   <link name="caster_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.005"/>
+      <inertia ixx="8.1e-8" ixy="0" ixz="0" iyy="8.1e-8" iyz="0" izz="8.1e-8"/>
+    </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry><sphere radius="0.00635"/></geometry>
@@ -131,9 +158,19 @@
     <child link="caster_link"/>
     <origin xyz="0.100 0 -0.03715" rpy="0 0 0"/>
   </joint>
+  <!-- The ball is fixed and slides instead of rolling, so keep its friction low -->
+  <gazebo reference="caster_link">
+    <mu1>0.01</mu1>
+    <mu2>0.01</mu2>
+  </gazebo>
 
   <!-- Level 2: Raspberry Pi and camera holder; origin = middle of the underside -->
   <link name="level2_link">
+    <inertial>
+      <origin xyz="0.0025 0.0009 0.0108" rpy="0 0 0"/>
+      <mass value="0.191"/>
+      <inertia ixx="0.000352" ixy="0" ixz="0" iyy="0.000377" iyz="0" izz="0.000699"/>
+    </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 -1.570796"/>
       <geometry><mesh filename="package://akiro_description/meshes/robot_baseplate_level2.stl" scale="0.001 0.001 0.001"/></geometry>
@@ -177,6 +214,11 @@
 
   <!-- Pi AI Camera; origin = front of the lens -->
   <link name="camera_link">
+    <inertial>
+      <origin xyz="-0.0055 0 -0.0025" rpy="0 0 0"/>
+      <mass value="0.005"/>
+      <inertia ixx="5.0e-7" ixy="0" ixz="0" iyy="2.9e-7" iyz="0" izz="3.1e-7"/>
+    </inertial>
     <visual>
       <origin xyz="-0.0055 0 -0.0025" rpy="0 0 0"/>
       <geometry><box size="0.011 0.025 0.024"/></geometry>
@@ -202,6 +244,11 @@
 
   <!-- Level 3 with lidar hood; origin = middle of the underside -->
   <link name="level3_link">
+    <inertial>
+      <origin xyz="-0.0062 0 0.0231" rpy="0 0 0"/>
+      <mass value="0.296"/>
+      <inertia ixx="0.000426" ixy="0" ixz="0" iyy="0.000565" iyz="0" izz="0.000768"/>
+    </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 -1.570796"/>
       <geometry><mesh filename="package://akiro_description/meshes/robot_baseplate_level3.stl" scale="0.001 0.001 0.001"/></geometry>
