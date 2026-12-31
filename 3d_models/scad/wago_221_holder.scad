@@ -9,10 +9,10 @@
 // Keep about 2 mm free behind the holder for the arm to move.
 // The wires leave towards +Y over the front stop.
 //
-// Screwed down with one M3 countersunk screw per pocket (two if there is only
-// one pocket) through the floor under the connector. M3x8 / M3x10 countersunk
-// (ISO 10642) from the top into captive nuts on the underside of the baseplate,
-// or M3x10 from below into captive nuts on the top side when hanging under level 2.
+// Screwed down with one M3x10 socket head screw (ISO 4762 / DIN 912) per pocket
+// (two if there is only one pocket), head counterbored into the floor under the
+// connector. From the top into captive nuts on the underside of the baseplate,
+// or from below into captive nuts on the top side when hanging under level 2.
 //
 // Coordinates: wire direction is Y, the pockets are lined up along X.
 
@@ -23,11 +23,12 @@ $fn = 48;
 // =========================
 clamp_count = 2;
 clamp_size  = [18.8, 18.6, 8.4];   // WAGO 221-413 data sheet: width (X), depth (Y, wire direction), height
-clearance   = 0.1;                 // per side, snug fit
+clearance_x = 0;                   // per side, across the levers (rigid walls)
+clearance_y = -0.05;               // per side, wire direction; negative = the spring arm preloads the connector
 
-floor_thickness   = 3;             // room for the countersunk head
+floor_thickness   = 6;             // counterbore + 2.5 mm under the head -> M3x10 grips the nut fully, doesn't stick out
 wall_thickness    = 1.6;           // side walls and front stop
-divider_thickness = 1.2;           // between two pockets
+divider_thickness = 1.4;           // between two pockets; keeps the 20.2 mm screw pitch of baseplate level 2
 side_wall_height  = 6;             // above the floor; the levers stay free
 front_stop_height = 1.2;           // above the floor; low, the wire openings start just above
 corner_radius     = 1.5;
@@ -45,14 +46,15 @@ nose_ramp      = 2.2;              // height of the lead-in slope
 
 // Screws under the connector
 screw_hole_diameter   = 3.4;       // M3 clearance
-countersink_diameter  = 6.6;       // ISO 10642 M3 head Ø6 + play, 90°
+screw_cb_diameter     = 6.5;       // counterbore for an ISO 4762 / DIN 912 head (5.5 mm), as in the baseplates
+screw_cb_depth        = 3.5;       // head height 3 mm + 0.5
 screw_offset_single   = 5;         // ±X from the pocket centre when clamp_count == 1
 
 // =========================
 // Derived values
 // =========================
 eps = 0.01;
-pocket = [clamp_size[0] + 2 * clearance, clamp_size[1] + 2 * clearance];
+pocket = [clamp_size[0] + 2 * clearance_x, clamp_size[1] + 2 * clearance_y];
 outer = [clamp_count * pocket[0] + (clamp_count - 1) * divider_thickness + 2 * wall_thickness,
          pocket[1] + wall_thickness + arm_thickness];
 pocket_pitch = pocket[0] + divider_thickness;
@@ -66,12 +68,11 @@ arm_height = nose_z + nose_tip + nose_ramp;
 // =========================
 // Model
 // =========================
-module countersunk_hole() {
-    cs_depth = (countersink_diameter - screw_hole_diameter) / 2;   // 90° cone
+module screw_hole() {
     translate([0, 0, -eps])
         cylinder(d = screw_hole_diameter, h = floor_thickness + 2 * eps);
-    translate([0, 0, floor_thickness - cs_depth])
-        cylinder(d1 = screw_hole_diameter, d2 = countersink_diameter, h = cs_depth + eps);
+    translate([0, 0, floor_thickness - screw_cb_depth])
+        cylinder(d = screw_cb_diameter, h = screw_cb_depth + eps);
 }
 
 // The following modules work on one pocket centred at X = 0, arm fixed at -X.
@@ -143,7 +144,7 @@ difference() {
                 translate([pocket_x(i) + pocket[0] / 2 - arm_gap, rear_y - arm_thickness - 1,
                            floor_thickness + side_wall_height])
                     cube([divider_thickness + 2 * arm_gap, arm_thickness + 1 + eps, arm_height]);
-    for (x = screw_xs) translate([x, 0, 0]) countersunk_hole();
+    for (x = screw_xs) translate([x, 0, 0]) screw_hole();
 }
 each_pocket() nose();
 

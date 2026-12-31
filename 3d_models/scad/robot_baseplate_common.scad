@@ -180,7 +180,7 @@ switch_holder_hole_y       = -12;      // = base_hole_y in switch_holder.scad
 
 // WAGO holder (wago_221_holder.scad) under the plate, rear left - level 2.
 // Hangs upside down in front of the SD card notch, spring arms to the rear, wires
-// to the front. M3x10 countersunk from below into captive nuts on the top side
+// to the front. M3x10 (socket head) from below into captive nuts on the top side
 // (under the Pi: insert the nuts before mounting the Pi).
 wago_holder_center    = [-33, -58];    // X, Y
 wago_holder_hole_xs   = [-10.1, 10.1]; // = screw_xs in wago_221_holder.scad (clamp_count = 2)
