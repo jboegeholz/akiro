@@ -34,3 +34,4 @@ wird eine normale Raspberry Pi Kamera verwendet.
 | Akku                   | 1      | 30         | 30          |
 | Schrauben-Sortiment    | 1      | 10         | 10          |
 | mini breadboard        | 1      | 5          | 5           |
+| Stützrad        | 1      | 5          | 5           |
