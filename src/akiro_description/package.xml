@@ -4,8 +4,9 @@
   <name>akiro_description</name>
   <version>0.0.0</version>
   <description>URDF and meshes of the AKIRO robot</description>
-  <maintainer email="jboegeholz@todo.todo">jboegeholz</maintainer>
-  <license>TODO: License declaration</license>
+  <maintainer email="joern.boegeholz@protonmail.com">jboegeholz</maintainer>
+  <license>MIT</license>
+  <license>CC-BY-NC-SA-4.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

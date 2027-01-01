@@ -18,9 +18,9 @@ setup(
     install_requires=['setuptools', 'dynamixel-sdk'],
     zip_safe=True,
     maintainer='jboegeholz',
-    maintainer_email='jboegeholz@todo.todo',
+    maintainer_email='joern.boegeholz@protonmail.com',
     description='Drive the AKIRO robot with a gamepad',
-    license='TODO: License declaration',
+    license='MIT',
     entry_points={
         'console_scripts': [
             'openrb_drive_bot = akiro_teleop.openrb_drive_bot:main'

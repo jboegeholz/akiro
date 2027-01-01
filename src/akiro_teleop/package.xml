@@ -4,8 +4,8 @@
   <name>akiro_teleop</name>
   <version>0.0.0</version>
   <description>Drive the AKIRO robot with a gamepad</description>
-  <maintainer email="jboegeholz@todo.todo">jboegeholz</maintainer>
-  <license>TODO: License declaration</license>
+  <maintainer email="joern.boegeholz@protonmail.com">jboegeholz</maintainer>
+  <license>MIT</license>
   <depend>rclpy</depend>
   <depend>geometry_msgs</depend>
   <depend>nav_msgs</depend>

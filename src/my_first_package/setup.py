@@ -18,9 +18,9 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='jboegeholz',
-    maintainer_email='boegeholz.joern@gmail.com',
+    maintainer_email='joern.boegeholz@protonmail.com',
     description='TODO: Package description',
-    license='TODO: License declaration',
+    license='MIT',
     entry_points={
         'console_scripts': [
             'talker = my_first_package.publisher:main',

@@ -4,8 +4,8 @@
   <name>ball_follower</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
-  <maintainer email="jboegeholz@todo.todo">jboegeholz</maintainer>
-  <license>TODO: License declaration</license>
+  <maintainer email="joern.boegeholz@protonmail.com">jboegeholz</maintainer>
+  <license>MIT</license>
   <depend>rclpy</depend>
   <depend>cv_bridge</depend>
   <depend>geometry_msgs</depend>

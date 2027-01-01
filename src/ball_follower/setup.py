@@ -17,9 +17,9 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='jboegeholz',
-    maintainer_email='jboegeholz@todo.todo',
+    maintainer_email='joern.boegeholz@protonmail.com',
     description='TODO: Package description',
-    license='TODO: License declaration',
+    license='MIT',
     entry_points={
         'console_scripts': [
             'process_image = ball_follower.process_image:main',
