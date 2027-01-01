@@ -34,7 +34,7 @@ Known problems and ideas are tracked in the
 ## Quick start
 
 You need an assembled robot and a Raspberry Pi with Ubuntu 26.04 and
-ROS 2 Lyrical, see [Raspberry Pi setup](doc/01_setup_raspberry_pi.md).
+ROS 2 Lyrical, see [Raspberry Pi setup](doc/010_setup_raspberry_pi.md).
 
 ```bash
 git clone https://github.com/jboegeholz/akiro.git
@@ -72,8 +72,8 @@ The motors stop as soon as no commands arrive for 0.5 s.
 
 The documentation is in German.
 
-- [Chassis](doc/00_chassis.md)
-- [Raspberry Pi setup](doc/01_setup_raspberry_pi.md)
+- [Chassis](doc/000_chassis.md)
+- [Raspberry Pi setup](doc/010_setup_raspberry_pi.md)
 - [Architecture](doc/architektur.md)
 - [3D models](3d_models/README.md)
 

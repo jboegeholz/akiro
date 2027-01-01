@@ -1,37 +1,3 @@
-# Setup Raspberry-PI
-
-## SD-Karte flashen
-### Pi Imager installieren
-https://www.raspberrypi.com/software/
-
-### Ubuntu 26.04 Image flashen
-1. Modell wählen (z. B. Raspberry Pi 4 oder 5).
-    ![01_setup_rbp_01.png](../img/01_setup_rbp_01.png)
-2. Unter Betriebssystem wählen auf Other general-purpose OS → Ubuntu gehen.
-    ![01_setup_rbp_02.png](../img/01_setup_rbp_02.png)
-3. Ubuntu Desktop 26.04 LTS 
-    ![01_setup_rbp_03.png](../img/01_setup_rbp_03.png)
-4. Speichermedium auswählen
-    ![01_setup_rbp_04.png](../img/01_setup_rbp_04.png)
-5. Image auf Karte schreiben
-    ![01_setup_rbp_05.png](../img/01_setup_rbp_05.png)
-
-## Raspberry Pi booten
-Für die Ersteinrichtung brauchen wir Maus und Tastatur.
-1. Sprache einstellen -> Deutsch
-2. Texteingabe / Tastaturbelegung -> German
-3. Zeitzone -> Berlin
-
-## git installieren
-
-    sudo apt-get install git 
-
-
-## Dieses Repo klonen
-
-    cd ~
-    git clone https://github.com/jboegeholz/akiro.git      
-
 ## ROS2 Lyrical installieren
 
 ### 1. System einrichten
@@ -143,33 +109,8 @@ Bei Problemen mit der Installation hilft die [Anleitung zur Fehlerbehebung](http
 
 Wenn du andere RMW-Implementierungen verwenden möchtest, sieh in der [entsprechenden Anleitung](https://docs.ros.org/en/lyrical/Get-Started/Installation/RMW-Implementations.html) nach.
 
-## Zugriff auf den Motorcontroller
-
-Das OpenRB-150 ist per USB angeschlossen und erscheint als `/dev/ttyACM0`. Damit du ohne
-`sudo` darauf zugreifen kannst, muss dein User in der Gruppe `dialout` sein:
-
-```bash
-sudo usermod -aG dialout $USER
-```
-
-Melde dich danach ab und wieder an.
 
 ## Build
     
     colcon build
     source install/setup.bash
-
-
-## Trouble Shooting
-### Check camera status
-
-    v4l2-ctl --list-devices
-
-Die Launch-Files erwarten die USB-Webcam unter `/dev/video0` und nutzen 640×480 Pixel im
-Format YUYV. Ob deine Kamera das unterstützt, zeigt dir:
-
-    v4l2-ctl --device /dev/video0 --list-formats-ext
-
-
-## Quellen
-https://docs.ros.org/en/lyrical/Get-Started/Installation/Ubuntu-Install-Debs.html

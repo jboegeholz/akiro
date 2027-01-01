@@ -17,19 +17,6 @@ und STL-Dateien in [3d_models](../3d_models/).
 Lidar und AI Camera sind optional. Die Software unterstützt beide noch nicht, derzeit
 wird eine normale Raspberry Pi Kamera verwendet.
 
-## Motoren
-
-Die beiden Dynamixel-Motoren müssen so eingestellt sein:
-
-| Einstellung | Links | Rechts |
-|-------------|-------|--------|
-| ID          | 1     | 2      |
-| Baudrate    | 57600 | 57600  |
-| Protokoll   | 2.0   | 2.0    |
-
-Weichen deine Motoren, Räder oder die Spurweite davon ab, passe die
-[Parameter von `openrb_drive_bot`](architektur.md#openrb_drive_bot-paket-akiro_teleop) an.
-
 
 ## Bill of Material
 
