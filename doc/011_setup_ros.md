@@ -38,9 +38,9 @@ sudo dpkg -i /tmp/ros2-apt-source.deb
 Die Installation des Pakets `ros2-apt-source` richtet die ROS-Repositories auf dem System ein. Die Repository-Konfiguration wird automatisch
 aktualisiert, sobald neue Versionen dieses Pakets in den ROS-Repositories erscheinen.
 
-**Optional: Entwicklungswerkzeuge installieren**
+**Entwicklungswerkzeuge installieren**
 
-Zum Bauen von Paketen und für andere ROS-Entwicklungsarbeiten `ros-dev-tools` installieren:
+Zum Bauen des Akiro-Projektes müssen wir die `ros-dev-tools` installieren:
 
 ```bash
 sudo apt update && sudo apt install ros-dev-tools

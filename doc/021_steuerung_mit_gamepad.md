@@ -5,7 +5,7 @@ sudo apt install ros-lyrical-teleop-twist-joy
 sudo apt install ros-lyrical-twist-mux
 sudo apt install ros-lyrical-dynamixel-sdk
 sudo usermod -aG dialout,input $USER
-sudo chmod 666 /tty/ttyACM0
+
 ```
 
 ## Tastenbelegung
@@ -31,9 +31,16 @@ Die Belegung steht in
 [twist_joy_logitech.yaml](../src/akiro_teleop/config/twist_joy_logitech.yaml).
 Welchen Index eine Taste hat, zeigt `ros2 topic echo /joy` (gezählt wird ab 0).
 
-## Service einrichten
+## 
 
-akiro.service nch /etc/systemd/system/akiro.service, <user> kopieren
+```bash
+source install/setup.bash
+ros2 launch akiro_teleop drive_robot.launch.py
+```
+
+## Optional: Service einrichten
+
+akiro.service nach /etc/systemd/system/akiro.service, <user> kopieren
 
 sudo systemctl daemon-reload
 sudo systemctl enable --now akiro

@@ -29,9 +29,8 @@ wird eine normale Raspberry Pi Kamera verwendet.
 | Robotis OpenRB 150     | 1      | 45         | 45          |
 | Dynamixel XL430-W250-T | 2      | 36         | 72         |
 | DC-DC Power Module     | 1      | 5          | 5           |
-| URGENEX 11,2V 2200mAh  | 1      | 20          | 20          |
+| URGENEX 11,1V 2200mAh  | 1      | 20          | 20          |
 | Gamepad F710           | 1      | 35         | 35          |
-| Akku                   | 1      | 30         | 30          |
 | Schrauben-Sortiment    | 1      | 10         | 10          |
 | mini breadboard        | 1      | 5          | 5           |
 | Stützrad        | 1      | 5          | 5           |

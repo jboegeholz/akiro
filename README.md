@@ -36,38 +36,6 @@ Known problems and ideas are tracked in the
 You need an assembled robot and a Raspberry Pi with Ubuntu 26.04 and
 ROS 2 Lyrical, see [Raspberry Pi setup](doc/010_setup_raspberry_pi.md).
 
-```bash
-git clone https://github.com/jboegeholz/akiro.git
-cd akiro
-source /opt/ros/lyrical/setup.bash
-
-# only needed if rosdep has never been used on this system
-sudo rosdep init
-
-rosdep update
-rosdep install --from-paths src --ignore-src -r -y
-
-colcon build
-source install/setup.bash
-```
-
-Allow access to the motor controller, then log out and back in:
-
-```bash
-sudo usermod -aG dialout $USER
-```
-
-Put the robot on a stand so that the wheels can spin freely. In a new terminal,
-source the workspace again and start the robot:
-
-```bash
-source install/setup.bash
-ros2 launch akiro_teleop drive_robot.launch.py
-```
-
-Hold the enable button (button 6) and move the left stick to drive.
-The motors stop as soon as no commands arrive for 0.5 s.
-
 ## Documentation
 
 The documentation is in German.

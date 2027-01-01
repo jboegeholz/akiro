@@ -12,5 +12,7 @@
 ## Repo bauen
     
     cd ~/akiro
+    rosdep init
+    rosdep install
     colcon build
     source install/setup.bash

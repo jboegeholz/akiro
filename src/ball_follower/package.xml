@@ -7,11 +7,14 @@
   <maintainer email="jboegeholz@todo.todo">jboegeholz</maintainer>
   <license>TODO: License declaration</license>
   <depend>rclpy</depend>
+  <depend>cv_bridge</depend>
   <depend>geometry_msgs</depend>
   <depend>sensor_msgs</depend>
   <exec_depend>akiro_description</exec_depend>
   <exec_depend>akiro_teleop</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>v4l2_camera</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
