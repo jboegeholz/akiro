@@ -3,7 +3,7 @@
 <package format="3">
   <name>my_first_package</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Example package for learning ROS 2</description>
   <maintainer email="joern.boegeholz@protonmail.com">jboegeholz</maintainer>
   <license>MIT</license>
 

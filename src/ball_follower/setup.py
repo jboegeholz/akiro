@@ -18,7 +18,7 @@ setup(
     zip_safe=True,
     maintainer='jboegeholz',
     maintainer_email='joern.boegeholz@protonmail.com',
-    description='TODO: Package description',
+    description='Detect a ball in the camera image and follow it',
     license='MIT',
     entry_points={
         'console_scripts': [

@@ -19,7 +19,7 @@ setup(
     zip_safe=True,
     maintainer='jboegeholz',
     maintainer_email='joern.boegeholz@protonmail.com',
-    description='TODO: Package description',
+    description='Example package for learning ROS 2',
     license='MIT',
     entry_points={
         'console_scripts': [

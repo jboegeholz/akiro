@@ -3,7 +3,7 @@
 <package format="3">
   <name>system_monitor</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Publish CPU and RAM usage</description>
   <maintainer email="joern.boegeholz@protonmail.com">jboegeholz</maintainer>
   <license>MIT</license>
 
