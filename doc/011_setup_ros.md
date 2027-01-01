@@ -110,7 +110,3 @@ Bei Problemen mit der Installation hilft die [Anleitung zur Fehlerbehebung](http
 Wenn du andere RMW-Implementierungen verwenden möchtest, sieh in der [entsprechenden Anleitung](https://docs.ros.org/en/lyrical/Get-Started/Installation/RMW-Implementations.html) nach.
 
 
-## Build
-    
-    colcon build
-    source install/setup.bash

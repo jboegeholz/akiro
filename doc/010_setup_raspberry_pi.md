@@ -22,20 +22,6 @@ Für die Ersteinrichtung brauchen wir Maus und Tastatur.
 2. Texteingabe / Tastaturbelegung -> German
 3. Zeitzone -> Berlin
 
-## git installieren
-
-    sudo apt-get install git 
-
-
-## Dieses Repo klonen
-
-    cd ~
-    git clone https://github.com/jboegeholz/akiro.git      
-
-
-
-## Trouble Shooting
-### Check camera status
 
 
 
