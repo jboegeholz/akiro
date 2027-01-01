@@ -105,8 +105,7 @@ ros2 run demo_nodes_py listener
 
 Der Talker sollte nun melden, dass er Nachrichten veröffentlicht, und der Listener, dass er sie empfängt. Damit ist bestätigt, dass sowohl die C++- als auch die Python-API richtig funktionieren.
 
-Bei Problemen mit der Installation hilft die [Anleitung zur Fehlerbehebung](https://docs.ros.org/en/lyrical/Get-Started/Installation/Installation-Troubleshooting.html).
-
-Wenn du andere RMW-Implementierungen verwenden möchtest, sieh in der [entsprechenden Anleitung](https://docs.ros.org/en/lyrical/Get-Started/Installation/RMW-Implementations.html) nach.
+## Quellen
+https://docs.ros.org/en/lyrical/Get-Started/Installation/Ubuntu-Install-Debs.html
 
 
