@@ -1,5 +1,20 @@
 # Zugriff auf den Motorcontroller
 
+
+Nach dem Einstecken solltest du prüfen, ob dein Rechner das Board erkennt:
+
+```
+ls /dev/ttyACM*
+```
+
+Falls kein Gerät angezeigt wird, teste zuerst ein anderes USB-Kabel (viele Kabel laden nur und übertragen keine Daten).
+
+## Installation der Software
+### Wir verwenden zum Testen zuerst den Dynamixel Wizard
+https://emanual.robotis.com/docs/en/software/dynamixel/dynamixel_wizard2/
+
+### Settings
+Unter Options aktivierst Du den ttyACM0 (OpenRB-150)
 Das OpenRB-150 ist per USB angeschlossen und erscheint als `/dev/ttyACM0`. Damit du ohne
 `sudo` darauf zugreifen kannst, muss dein User in der Gruppe `dialout` sein:
 
